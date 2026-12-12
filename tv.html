@@ -115,7 +115,7 @@ body.flash-ko .estudio{animation:flashKo .7s}
 
 /* ---------- LOBBY ---------- */
 #vLobby .izq{position:absolute;left:110px;top:70px;width:900px}
-#vLobby .logo{font-size:250px}
+#vLobby .logo{font-size:215px}
 .subt{font-size:44px;font-weight:700;color:#bcd3ff;margin:26px 0 40px;letter-spacing:1px}
 .modos{display:flex;gap:28px;margin-bottom:34px}
 .modo{flex:1;padding:26px 28px;border-radius:26px;cursor:pointer;border:3px solid rgba(120,175,255,.3);background:linear-gradient(180deg,rgba(30,60,150,.55),rgba(8,20,60,.7));transition:all .3s}
@@ -171,6 +171,19 @@ body.flash-ko .estudio{animation:flashKo .7s}
 #pulso svg{margin-top:20px}
 #pulso .escr{font-size:40px;font-weight:700;margin-top:6px;min-height:50px;opacity:.9}
 
+/* ---------- NIVEL Y AYUDA ---------- */
+.niveles{display:flex;gap:16px;align-items:center;font-size:34px;font-weight:700;color:#bcd3ff;margin-bottom:22px}
+.niveles .pill{font-size:32px}
+.niveles .pill.sel.nino{background:linear-gradient(180deg,#9dffc4,#22e07a);border-color:#22e07a;color:#00321a}
+#ayuda{position:absolute;left:800px;bottom:232px;width:210px;height:210px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 40% 35%,#fffbe0,#ffe36b 55%,#f0a400);border:6px solid #fff;box-shadow:0 0 80px rgba(255,210,31,.9);z-index:6;
+ transform:scale(0) rotate(-30deg);transition:transform .6s cubic-bezier(.3,1.8,.5,1)}
+#ayuda.ver{transform:none;animation:flota 2s ease-in-out .6s infinite}
+#ayuda b{font-size:110px;line-height:1}
+#ayuda small{font-family:'Archivo Black';font-size:24px;color:#5a3a00;letter-spacing:2px}
+@keyframes flota{50%{transform:translateY(-14px) rotate(4deg)}}
+.salaTag .nino{color:#22e07a}
+
 /* ---------- FIN ---------- */
 #vFin{text-align:center}
 #vFin h1{font-family:'Archivo Black';font-size:120px;margin-top:60px;letter-spacing:4px;color:#ffd21f;text-shadow:0 0 50px rgba(255,210,31,.7),0 8px 0 #7a4a00;animation:entra .8s cubic-bezier(.3,1.7,.5,1)}
@@ -219,6 +232,7 @@ body.flash-ko .estudio{animation:flashKo .7s}
     <div class="izq">
       <div class="logo"><span class="el">EL</span>ROSCO<span class="brillo" aria-hidden="true"><span class="el">EL</span>ROSCO</span></div>
       <div class="subt">El juego de las letras · tu móvil es el pulsador</div>
+      <div class="niveles" id="niveles"></div>
       <div class="modos">
         <div class="modo sel" data-m="pulsador"><h3>⚡ PULSADOR</h3><p>Todos contra todos. El primero que pulsa, responde. 1 a 8 jugadores.</p></div>
         <div class="modo" data-m="duelo"><h3>⚔️ DUELO</h3><p>Equipo azul contra naranja. Cada uno con su rosco y su reloj.</p></div>
@@ -246,6 +260,7 @@ body.flash-ko .estudio{animation:flashKo .7s}
       <circle id="pulsoAro" cx="75" cy="75" r="64" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-dasharray="402" transform="rotate(-90 75 75)"/>
       <text id="pulsoSeg" x="75" y="92" text-anchor="middle" font-family="Archivo Black" font-size="50" fill="#fff">10</text></svg>
     </div>
+    <div id="ayuda"><small>💡 PISTA</small><b id="ayudaE"></b></div>
     <div id="pista"><div class="chapa"><small id="pTipo">EMPIEZA POR</small><b id="pLetra">A</b></div><div class="txt"><span id="pTxt"></span></div></div>
   </section>
 
@@ -263,8 +278,9 @@ body.flash-ko .estudio{animation:flashKo .7s}
 <div id="arranque"><div class="logo"><span class="el">EL</span>ROSCO</div><p>PULSA PARA ENCENDER EL PLATÓ</p><div class="err" id="errArr"></div></div>
 
 <script src="qrcode.js"></script>
-<script src="preguntas.js?v=2"></script>
-<script src="comun.js?v=2"></script>
+<script src="preguntas.js?v=3"></script>
+<script src="preguntas-ninos.js?v=3"></script>
+<script src="comun.js?v=3"></script>
 <script>
 /* ================= ESCALADO A LA PANTALLA ================= */
 const esc = document.getElementById('esc');
@@ -330,7 +346,7 @@ function decir(t) {
   if (!voz || !window.speechSynthesis) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = 1.03; u.pitch = 1;
+    const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = nino() ? .9 : 1.03; u.pitch = 1;
     const v = speechSynthesis.getVoices().find(v => /^es(-|_)ES/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^es/i.test(v.lang));
     if (v) u.voice = v;
     speechSynthesis.speak(u);
@@ -381,49 +397,58 @@ async function mostrarPista(letra, tipo, txt, leer) {
   setTimeout(() => { if (yo === tokEscr) cur.remove(); }, 1200);
 }
 function resultadoPista(clase, texto) {
+  quitarAyuda();
   const p = $('pista'); tokEscr++;
   p.className = 'ver ' + clase; $('pTxt').textContent = texto;
 }
-function ocultarPista() { $('pista').className = ''; tokEscr++; }
+function ocultarPista() {
+  quitarAyuda(); $('pista').className = ''; tokEscr++; }
 
 /* ================= ESTADO ================= */
 const COLORES = ['#ff3b5c', '#ffb020', '#2ee6a6', '#3aa0ff', '#b36bff', '#ff6bd6', '#9dff4f', '#00e5ff'];
 const EQUIPOS = [{ n: 'AZUL', c: '#1f7bff' }, { n: 'NARANJA', c: '#ff8a1e' }];
-const S = { fase: 'lobby', modo: 'pulsador', tiempo: 150, jug: {}, orden: [], cap: null };
+const S = { fase: 'lobby', modo: 'pulsador', nivel: 'normal', tiempo: 150, jug: {}, orden: [], cap: null };
+const nino = () => S.nivel === 'infantil';
+const TIEMPOS = () => nino() ? [200, 300, 400] : [100, 150, 200];
+const T = () => nino() ? { esp: 40000, resp: 25000 } : { esp: 20000, resp: 12000 };
 let sala = null, conexion = null, P = null, D = null, ultimaFin = null;
-try { const g = JSON.parse(localStorage.getItem('rosco_cfg') || '{}'); if (g.modo) S.modo = g.modo; if (g.tiempo) S.tiempo = g.tiempo; } catch (e) { }
-function guardarCfg() { try { localStorage.setItem('rosco_cfg', JSON.stringify({ modo: S.modo, tiempo: S.tiempo })); } catch (e) { } }
+try { const g = JSON.parse(localStorage.getItem('rosco_cfg') || '{}'); if (g.modo) S.modo = g.modo; if (g.nivel) S.nivel = g.nivel; if (g.tiempo) S.tiempo = g.tiempo; } catch (e) { }
+function guardarCfg() { try { localStorage.setItem('rosco_cfg', JSON.stringify({ modo: S.modo, nivel: S.nivel, tiempo: S.tiempo })); } catch (e) { } }
 const jugadores = () => S.orden.map(id => S.jug[id]);
 const conectados = () => jugadores().filter(j => j.on);
 function nuevoCapitan() { if (!S.cap || !S.jug[S.cap] || !S.jug[S.cap].on) { const j = conectados()[0]; S.cap = j ? j.id : null; } }
 
 /* elegir preguntas sin repetir las últimas */
 function elegirPreguntas(n) {
-  let usadas = {}; try { usadas = JSON.parse(localStorage.getItem('rosco_usadas') || '{}'); } catch (e) { }
+  const KEY = 'rosco_usadas_' + S.nivel, BAN = nino() ? BANCO_NINOS : BANCO;
+  let usadas = {}; try { usadas = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { }
   const roscos = [];
   for (let k = 0; k < n; k++) roscos.push([]);
   LETRAS.forEach(l => {
-    const lista = BANCO[l].map((q, i) => ({ q, i }));
+    const lista = BAN[l].map((q, i) => ({ q, i }));
     let u = usadas[l] || [];
     let libres = lista.filter(x => !u.includes(x.i));
     if (libres.length < n) { u = []; libres = lista.slice(); }
     libres.sort(() => Math.random() - .5);
     for (let k = 0; k < n; k++) {
       const x = libres[k]; u.push(x.i);
-      roscos[k].push({ l, p: x.q[0], r: x.q.slice(1), tipo: tipoPregunta(l, x.q[1]), ver: x.q[1] });
+      if (nino()) roscos[k].push({ l, p: x.q[0], e: x.q[1], r: x.q.slice(2), tipo: tipoPregunta(l, x.q[2]), ver: x.q[2] });
+      else roscos[k].push({ l, p: x.q[0], r: x.q.slice(1), tipo: tipoPregunta(l, x.q[1]), ver: x.q[1] });
     }
     usadas[l] = u;
   });
-  try { localStorage.setItem('rosco_usadas', JSON.stringify(usadas)); } catch (e) { }
+  try { localStorage.setItem(KEY, JSON.stringify(usadas)); } catch (e) { }
   return roscos;
 }
 
 /* ================= LOBBY ================= */
 function pintarLobby() {
   document.querySelectorAll('.modo').forEach(m => m.classList.toggle('sel', m.dataset.m === S.modo));
+  $('niveles').innerHTML = 'Nivel: ' + [['infantil', '🧒 INFANTIL (6 años)'], ['normal', '🧑 ADULTOS']].map(([k, n]) => `<span class="pill ${S.nivel === k ? 'sel' : ''} ${k === 'infantil' ? 'nino' : ''}" data-n="${k}">${n}</span>`).join('');
+  $('niveles').querySelectorAll('.pill').forEach(p => p.onclick = () => ponerNivel(p.dataset.n));
   const t = $('tiempos');
   if (S.modo === 'duelo') {
-    t.innerHTML = 'Reloj de cada equipo: ' + [100, 150, 200].map(s => `<span class="pill ${S.tiempo === s ? 'sel' : ''}" data-t="${s}">${s} s</span>`).join('');
+    t.innerHTML = 'Reloj de cada equipo: ' + TIEMPOS().map(s => `<span class="pill ${S.tiempo === s ? 'sel' : ''}" data-t="${s}">${s} s</span>`).join('');
     t.querySelectorAll('.pill').forEach(p => p.onclick = () => { S.tiempo = +p.dataset.t; guardarCfg(); pintarLobby(); difundir(); });
   } else t.innerHTML = '';
   const cont = $('jugsLobby');
@@ -431,6 +456,11 @@ function pintarLobby() {
     const col = S.modo === 'duelo' ? EQUIPOS[j.equipo].c : j.color;
     return `<div class="chip ${j.on ? '' : 'off'}" style="--pc:${col}"><i></i>${esc_(j.nombre)}${S.cap === j.id ? ' <span class="cap">👑</span>' : ''}</div>`;
   }).join('') || '<div class="aviso">Esperando jugadores… escanea el QR</div>';
+}
+function ponerNivel(n) {
+  S.nivel = n === 'infantil' ? 'infantil' : 'normal';
+  if (!TIEMPOS().includes(S.tiempo)) S.tiempo = TIEMPOS()[1];
+  guardarCfg(); pintarLobby(); difundir();
 }
 function esc_(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 document.querySelectorAll('.modo').forEach(m => m.onclick = () => { S.modo = m.dataset.m; guardarCfg(); equilibrar(); pintarLobby(); difundir(); });
@@ -454,7 +484,8 @@ function anilloLobby() {
 }
 anilloLobby();
 
-function verVista(id) { ['vLobby', 'vJuego', 'vFin'].forEach(v => $(v).classList.toggle('on', v === id)); $('salaTag').style.display = id === 'vJuego' ? '' : 'none'; }
+function verVista(id) {
+  $('salaTag').innerHTML = `${nino() ? '<span class="nino">🧒 INFANTIL</span> · ' : ''}SALA <b>${sala || ''}</b> · únete desde el móvil`; ['vLobby', 'vJuego', 'vFin'].forEach(v => $(v).classList.toggle('on', v === id)); $('salaTag').style.display = id === 'vJuego' ? '' : 'none'; }
 function irLobby() { S.fase = 'lobby'; P = D = null; ocultarPista(); verVista('vLobby'); pintarLobby(); difundir(); }
 
 /* ================= MENSAJES DE LOS MÓVILES ================= */
@@ -485,13 +516,14 @@ function onMsg(id, d) {
     case 'cap':
       if (id !== S.cap) break;
       if (d.acc === 'modo' && S.fase === 'lobby') { S.modo = d.v === 'duelo' ? 'duelo' : 'pulsador'; guardarCfg(); equilibrar(); pintarLobby(); difundir(); }
-      if (d.acc === 'tiempo' && S.fase === 'lobby') { S.tiempo = [100, 150, 200].includes(d.v) ? d.v : 150; guardarCfg(); pintarLobby(); difundir(); }
+      if (d.acc === 'nivel' && S.fase === 'lobby') ponerNivel(d.v);
+      if (d.acc === 'tiempo' && S.fase === 'lobby') { S.tiempo = TIEMPOS().includes(d.v) ? d.v : TIEMPOS()[1]; guardarCfg(); pintarLobby(); difundir(); }
       if (d.acc === 'empezar' && (S.fase === 'lobby' || S.fase === 'fin')) empezar();
       if (d.acc === 'sala' && S.fase === 'fin') irLobby();
       break;
     case 'buzz': if (P) pBuzz(id); break;
     case 'escribe': if (P && P.resp === id) $('pulsoEscr').textContent = String(d.v || '').slice(0, 24).toUpperCase(); break;
-    case 'resp': if (P) pResp(id, d.v); else if (D) dResp(id, d.v); break;
+    case 'resp': { const al = [d.v].concat(Array.isArray(d.alts) ? d.alts.slice(0, 6) : []); if (P) pResp(id, d.v, al); else if (D) dResp(id, d.v, al); break; }
     case 'pasa': if (D) dPasa(id); break;
   }
 }
@@ -507,17 +539,17 @@ let difPend = false;
 function difundir() { if (difPend) return; difPend = true; setTimeout(() => { difPend = false; S.orden.forEach(id => conexion && conexion.enviar(id, vista(id))); }, 30); }
 function vista(id) {
   const j = S.jug[id], ahora = Date.now();
-  const v = { t: 'estado', fase: S.fase, modo: S.modo, tiempo: S.tiempo, cap: S.cap === id, sala,
+  const v = { t: 'estado', fase: S.fase, modo: S.modo, nivel: S.nivel, tiempos: TIEMPOS(), tiempo: S.tiempo, cap: S.cap === id, sala,
     yo: { nombre: j.nombre, color: j.color, equipo: j.equipo, pts: j.pts },
     jugadores: jugadores().map(x => ({ nombre: x.nombre, color: x.color, equipo: x.equipo, pts: x.pts, on: x.on, cap: x.id === S.cap })) };
   if (S.fase === 'juego' && P) {
     const q = P.preg[P.i];
     v.p = { letra: q.l, tipo: q.tipo, pista: P.sub === 'intro' ? '' : q.p, sub: P.sub, bloq: P.bloq.includes(id), yoResp: P.resp === id,
-      quien: P.resp ? S.jug[P.resp].nombre : '', quienColor: P.resp ? S.jug[P.resp].color : '', resta: Math.max(0, P.tFin - ahora), vuelta: P.vuelta, ultimo: P.ultimo };
+      quien: P.resp ? S.jug[P.resp].nombre : '', quienColor: P.resp ? S.jug[P.resp].color : '', resta: Math.max(0, P.tFin - ahora), total: T().resp, vuelta: P.vuelta, ultimo: P.ultimo, ayuda: P.ayuda ? q.e : '' };
   }
   if (S.fase === 'juego' && D) {
     const e = D.eq[D.act], q = e.preg[e.i];
-    v.d = { act: D.act, miAct: j.equipo === D.act, letra: q.l, tipo: q.tipo, pista: D.sub === 'intro' ? '' : q.p, sub: D.sub, solo: D.solo, ultimo: D.ultimo,
+    v.d = { act: D.act, miAct: j.equipo === D.act, letra: q.l, tipo: q.tipo, pista: D.sub === 'intro' ? '' : q.p, sub: D.sub, solo: D.solo, ultimo: D.ultimo, ayuda: D.ayuda ? q.e : '',
       eq: D.eq.map((x, k) => ({ n: EQUIPOS[k].n, c: EQUIPOS[k].c, ok: x.ok, ko: x.ko, t: Math.ceil(x.t / 1000), jugadores: x.ids.length })) };
   }
   if (S.fase === 'fin') v.fin = ultimaFin;
@@ -555,24 +587,24 @@ function iniciarPulsador() {
 }
 function pPreguntar() {
   const q = P.preg[P.i];
-  P.sub = 'espera'; P.bloq = []; P.resp = null; P.tFin = Date.now() + 20000; P.ultimo = null;
+  P.sub = 'espera'; P.bloq = []; P.resp = null; P.tFin = Date.now() + T().esp; P.ultimo = null; P.ayuda = false; P.tPreg = Date.now(); quitarAyuda();
   mostrarPista(q.l, q.tipo, q.p, true);
   pintarJuego(); difundir();
 }
 function pBuzz(id) {
   if (S.fase !== 'juego' || P.sub !== 'espera' || P.bloq.includes(id)) return;
-  P.sub = 'responde'; P.resp = id; P.tFin = Date.now() + 12000;
+  P.sub = 'responde'; P.resp = id; P.tFin = Date.now() + T().resp;
   const j = S.jug[id];
   Sonido.buzz(); if (window.speechSynthesis) speechSynthesis.cancel();
   $('pulso').style.setProperty('--pc', j.color); $('pulsoQ').textContent = j.nombre.toUpperCase(); $('pulsoEscr').textContent = '';
   $('pulso').classList.add('ver');
   pintarJuego(); difundir();
 }
-function pResp(id, txt) {
+function pResp(id, txt, alts) {
   if (S.fase !== 'juego' || P.sub !== 'responde' || P.resp !== id) return;
   const q = P.preg[P.i], j = S.jug[id];
   $('pulso').classList.remove('ver');
-  if (esCorrecta(txt, q.r)) {
+  if (esCorrectaVoz(alts || [txt], q.r, nino())) {
     P.est[P.i] = 'ok'; P.quien[P.i] = id; j.pts++;
     P.sub = 'resuelto'; P.ultimo = { ok: true, txt: q.ver, quien: j.nombre };
     Sonido.ok(); flash('ok'); FX.confeti(70, [j.color, '#ffffff', '#ffd21f']);
@@ -589,7 +621,7 @@ function pResp(id, txt) {
       pintarJuego(); difundir(); setTimeout(pSiguiente, 2800);
     } else {
       resultadoPista('malo', `✗ ${j.nombre}: «${String(txt || '—').toUpperCase()}» · ¡rebote para los demás!`);
-      P.sub = 'espera'; P.tFin = Date.now() + 12000;
+      P.sub = 'espera'; P.tFin = Date.now() + T().esp / 2;
       pintarJuego(); difundir();
       setTimeout(() => { if (P && P.sub === 'espera') mostrarPista(q.l, q.tipo, q.p, false); }, 1800);
     }
@@ -636,15 +668,15 @@ const puedeJugar = k => D.eq[k].t > 0 && D.eq[k].est.includes('pend') && D.eq[k]
 function sigPend(e, desde) { for (let k = 1; k <= 25; k++) { const n = (desde + k) % 25; if (e.est[n] === 'pend') return n; } return -1; }
 function dPreguntar() {
   const e = D.eq[D.act], q = e.preg[e.i];
-  D.sub = 'juega'; D.ultimo = null; D.tAnt = Date.now();
+  D.sub = 'juega'; D.ultimo = null; D.tAnt = Date.now(); D.ayuda = false; D.tPreg = Date.now(); quitarAyuda();
   mostrarPista(q.l, q.tipo, q.p, true);
   pintarJuego(); difundir();
 }
-function dResp(id, txt) {
+function dResp(id, txt, alts) {
   const j = S.jug[id];
   if (S.fase !== 'juego' || D.sub !== 'juega' || j.equipo !== D.act) return;
   const e = D.eq[D.act], q = e.preg[e.i];
-  if (esCorrecta(txt, q.r)) {
+  if (esCorrectaVoz(alts || [txt], q.r, nino())) {
     e.est[e.i] = 'ok'; e.ok++; j.pts++; D.sub = 'pausa'; D.ultimo = { ok: true, txt: q.ver, quien: j.nombre };
     Sonido.ok(); flash('ok'); FX.confeti(50, [EQUIPOS[D.act].c, '#22e07a', '#ffffff']);
     resultadoPista('bien', `✓ ${q.ver.toUpperCase()}`);
@@ -704,6 +736,20 @@ function pintarJuego() {
   }
 }
 
+/* ================= AYUDA CON DIBUJO (modo infantil) ================= */
+function quitarAyuda() { $('ayuda').classList.remove('ver'); }
+function mirarAyuda() {
+  if (!nino() || S.fase !== 'juego') return;
+  const X = P || D; if (!X || X.ayuda) return;
+  const activo = P ? P.sub === 'espera' : D.sub === 'juega';
+  if (!activo || Date.now() - X.tPreg < 12000) return;
+  const q = P ? P.preg[P.i] : D.eq[D.act].preg[D.eq[D.act].i];
+  if (!q.e) return;
+  X.ayuda = true; $('ayudaE').textContent = q.e; $('ayuda').classList.add('ver');
+  Sonido.turno(); FX.chispas($('ayuda'), '#ffd21f', 40); difundir();
+}
+setInterval(mirarAyuda, 500);
+
 /* ================= RELOJ GENERAL ================= */
 let ultSeg = -1, ultDif = 0;
 setInterval(() => {
@@ -712,7 +758,7 @@ setInterval(() => {
   if (P) {
     const resta = P.tFin - ahora;
     if (P.sub === 'responde') {
-      const f = Math.max(0, resta / 12000);
+      const f = Math.max(0, resta / T().resp);
       $('pulsoAro').style.strokeDashoffset = 402 * (1 - f); $('pulsoSeg').textContent = Math.ceil(Math.max(0, resta) / 1000);
       const s = Math.ceil(resta / 1000); if (s !== ultSeg && s <= 5 && s > 0) Sonido.tic(); ultSeg = s;
     }
@@ -747,9 +793,9 @@ async function terminar() {
     if (D.solo) { const k = a.ids.length ? 0 : 1; g = k; $('finTit').textContent = D.eq[k].ok === 25 ? '¡ROSCO COMPLETO! 🏆' : `¡${D.eq[k].ok} ACIERTOS!`; }
     else { g = a.ok !== b.ok ? (a.ok > b.ok ? 0 : 1) : a.ko !== b.ko ? (a.ko < b.ko ? 0 : 1) : -1; $('finTit').textContent = g < 0 ? '¡EMPATE!' : `¡GANA EL EQUIPO ${EQUIPOS[g].n}!`; }
     ultimaFin = { tipo: 'duelo', ganador: g, solo: D.solo, eq: D.eq.map((e, k) => ({ n: EQUIPOS[k].n, c: EQUIPOS[k].c, ok: e.ok, ko: e.ko })) };
-    $('finSub').textContent = D.solo ? `${D.eq[g].ko} fallos · ${25 - D.eq[g].ok - D.eq[g].ko} sin contestar` : `${EQUIPOS[0].n} ${a.ok} – ${b.ok} ${EQUIPOS[1].n}`;
+    $('finSub').textContent = D.solo ? `${D.eq[g].ko} ${D.eq[g].ko === 1 ? 'fallo' : 'fallos'} · ${25 - D.eq[g].ok - D.eq[g].ko} sin contestar` : `${EQUIPOS[0].n} ${a.ok} – ${b.ok} ${EQUIPOS[1].n}`;
     const eqs = D.solo ? [g] : [0, 1];
-    html = '<div class="podio">' + eqs.map(k => `<div class="esc" style="--pc:${EQUIPOS[k].c};height:${k === g || D.solo ? 470 : 300}px"><div class="nom">${EQUIPOS[k].n}</div><div class="pos">${D.eq[k].ok}</div><div class="pts">aciertos · ${D.eq[k].ko} fallos</div></div>`).join('') + '</div>';
+    html = '<div class="podio">' + eqs.map(k => `<div class="esc" style="--pc:${EQUIPOS[k].c};height:${k === g || D.solo ? 470 : 300}px"><div class="nom">${EQUIPOS[k].n}</div><div class="pos">${D.eq[k].ok}</div><div class="pts">aciertos · ${D.eq[k].ko} ${D.eq[k].ko === 1 ? 'fallo' : 'fallos'}</div></div>`).join('') + '</div>';
   }
   $('finCuerpo').innerHTML = html;
   await dormir(600);

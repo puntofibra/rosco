@@ -42,13 +42,24 @@ function lev(a, b) {
   }
   return prev[n];
 }
-function esCorrecta(txt, respuestas) {
+function esCorrecta(txt, respuestas, facil) {
   const x = norm(txt); if (!x) return false;
   return respuestas.some(r => {
     const y = norm(r); if (x === y) return true;
     const d = lev(x, y);
+    if (facil) return (y.length >= 3 && d <= 1) || (y.length >= 6 && d <= 2);
     return (y.length >= 5 && d <= 1) || (y.length >= 9 && d <= 2);
   });
+}
+// Voz: prueba todas las alternativas que da el reconocimiento y quita muletillas ("es...", "la respuesta es...")
+function esCorrectaVoz(lista, respuestas, facil) {
+  for (let c of lista) {
+    c = String(c || '').toLowerCase().trim().replace(/^(creo que es|creo que|la respuesta es|respuesta|es|son)\s+/, '');
+    if (esCorrecta(c, respuestas, facil)) return true;
+    const pal = c.split(/\s+/).filter(Boolean);
+    if (pal.length > 1 && pal.length <= 3 && pal.some(w => esCorrecta(w, respuestas, facil))) return true;
+  }
+  return false;
 }
 function tipoPregunta(letra, resp) {
   const a = resp.toLowerCase().replace(/ñ/g, '#').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/#/g, 'ñ');

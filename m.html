@@ -100,6 +100,15 @@ input:focus{border-color:#ffd21f;box-shadow:0 0 24px rgba(255,210,31,.4)}
 .podioM{width:100%;max-width:440px;margin-top:14px}
 .podioM .f{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;margin-bottom:8px;border:2px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,transparent),rgba(10,25,70,.6));font-weight:800;font-size:24px}
 .podioM .f b{margin-left:auto;font-family:'Archivo Black'}
+/* MICRÓFONO */
+.mic{width:100%;max-width:440px;margin-top:14px;border:0;border-radius:22px;padding:18px;font-family:'Archivo Black';font-size:24px;letter-spacing:1px;color:#fff;cursor:pointer;position:relative;
+ background:linear-gradient(180deg,#ff8aa0,#ff3355 45%,#b3001f);box-shadow:0 7px 0 #6e0013,0 0 30px rgba(255,51,85,.45)}
+.mic:active{transform:translateY(5px);box-shadow:0 2px 0 #6e0013}
+.mic.on{animation:micOn 1s ease-in-out infinite}
+.mic.on::after{content:'';position:absolute;inset:-8px;border-radius:28px;border:3px solid #ff3355;animation:onda 1.1s ease-out infinite}
+@keyframes micOn{50%{filter:brightness(1.3)}}
+.escucha{font-family:'Archivo Black';font-size:22px;color:#ff8aa0;text-align:center;margin-top:10px;min-height:28px}
+.nomic .mic{display:none}
 #iosAyuda{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:30px;text-align:center;font-size:24px;font-weight:700;line-height:1.3}
 </style>
 </head>
@@ -138,9 +147,11 @@ input:focus{border-color:#ffd21f;box-shadow:0 0 24px rgba(255,210,31,.4)}
     <div class="estadoTxt" id="pEstado"></div>
   </div>
   <div class="resp" id="pResp" style="display:none">
-    <div class="grandeTxt">¡TE TOCA! ESCRIBE:</div>
+    <div class="grandeTxt" id="pToca">¡TE TOCA!<br><small style="font-size:22px">DILO O ESCRÍBELO</small></div>
     <div class="barraT"><div id="pBarra"></div></div>
-    <input id="pIn" autocomplete="off" autocorrect="off" spellcheck="false" style="margin-top:14px">
+    <div class="escucha" id="pEscucha"></div>
+    <input id="pIn" autocomplete="off" autocorrect="off" spellcheck="false" style="margin-top:8px" placeholder="o escríbela aquí">
+    <button class="mic" id="pMic">🎤 HABLAR</button>
     <button class="btn verde" id="pEnviar">RESPONDER ✓</button>
   </div>
 </section>
@@ -151,7 +162,9 @@ input:focus{border-color:#ffd21f;box-shadow:0 0 24px rgba(255,210,31,.4)}
   <div class="letraBox" style="margin-top:14px"><div class="bolaL" id="dLetra">A</div><small id="dTipo">EMPIEZA POR</small></div>
   <div class="pistaM" id="dPista"></div>
   <div class="resp" id="dResp">
-    <input id="dIn" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Tu respuesta">
+    <button class="mic" id="dMic" style="margin:0 0 12px">🎤 PULSA Y DI LA RESPUESTA</button>
+    <div class="escucha" id="dEscucha" style="margin:0 0 8px"></div>
+    <input id="dIn" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="o escríbela aquí">
     <div class="fila2"><button class="btn verde" id="dEnviar">RESPONDER ✓</button><button class="btn pasa" id="dPasa">PASAPALABRA ⏭</button></div>
   </div>
   <div class="zona" id="dEspera" style="display:none"><div class="grandeTxt" id="dEspTxt"></div></div>
@@ -171,7 +184,7 @@ input:focus{border-color:#ffd21f;box-shadow:0 0 24px rgba(255,210,31,.4)}
 <div id="conex"><div class="rueda"></div><div id="conexTxt">CONECTANDO CON LA TV…</div></div>
 <div id="iosAyuda" onclick="this.style.display='none'">En iPhone: pulsa el botón Compartir de Safari (⬆️) y luego «Añadir a pantalla de inicio».<br><br>(toca para cerrar)</div>
 
-<script src="comun.js?v=2"></script>
+<script src="comun.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -197,6 +210,7 @@ async function entrar() {
   if (!nombre) { $('errUnir').textContent = 'Escribe tu nombre'; $('inNom').focus(); return; }
   try { localStorage.setItem('rosco_nombre', nombre); } catch (e) { }
   $('errUnir').textContent = '';
+  pedirMicro();
   let id; try { id = localStorage.getItem('rosco_id_' + sala); if (!id) { id = uid(); localStorage.setItem('rosco_id_' + sala, id); } } catch (e) { id = uid(); }
   if (qs.get('s') !== sala) history.replaceState(null, '', '?s=' + sala);
   conexion = new SalaMovil(sala, id, {
@@ -230,7 +244,7 @@ function onMsg(d) {
 function pintarLobby(d) {
   pant('sLobby');
   $('yoL').querySelector('span').textContent = d.yo.nombre;
-  $('modoL').textContent = d.modo === 'duelo' ? `⚔️ DUELO por equipos · ${d.tiempo} s por equipo` : '⚡ PULSADOR · todos contra todos';
+  $('modoL').textContent = (d.nivel === 'infantil' ? '🧒 INFANTIL · ' : '') + (d.modo === 'duelo' ? `⚔️ DUELO por equipos · ${d.tiempo} s por equipo` : '⚡ PULSADOR · todos contra todos');
   const eq = $('eqL');
   if (d.modo === 'duelo') {
     miEquipo = d.yo.equipo;
@@ -241,8 +255,9 @@ function pintarLobby(d) {
   if (d.cap) {
     c.style.display = '';
     c.innerHTML = `<h3>👑 ERES EL CAPITÁN</h3>
+      <div class="seg"><span class="${d.nivel === 'infantil' ? 'sel' : ''}" onclick="cap('nivel','infantil')">🧒 INFANTIL</span><span class="${d.nivel !== 'infantil' ? 'sel' : ''}" onclick="cap('nivel','normal')">🧑 ADULTOS</span></div>
       <div class="seg"><span class="${d.modo === 'pulsador' ? 'sel' : ''}" onclick="cap('modo','pulsador')">⚡ PULSADOR</span><span class="${d.modo === 'duelo' ? 'sel' : ''}" onclick="cap('modo','duelo')">⚔️ DUELO</span></div>
-      ${d.modo === 'duelo' ? `<div class="seg">${[100, 150, 200].map(s => `<span class="${d.tiempo === s ? 'sel' : ''}" onclick="cap('tiempo',${s})">${s} s</span>`).join('')}</div>` : ''}
+      ${d.modo === 'duelo' ? `<div class="seg">${(d.tiempos || [100, 150, 200]).map(s => `<span class="${d.tiempo === s ? 'sel' : ''}" onclick="cap('tiempo',${s})">${s} s</span>`).join('')}</div>` : ''}
       <button class="btn" onclick="cap('empezar')">▶ EMPEZAR PARTIDA</button>`;
     $('esperaL').style.display = 'none';
   } else { c.style.display = 'none'; $('esperaL').style.display = ''; }
@@ -255,13 +270,14 @@ function pintarPuls(d, antes) {
   pant('sPuls');
   const p = d.p; plazo = Date.now() + p.resta;
   $('pVuelta').textContent = 'VUELTA ' + p.vuelta; $('pPts').textContent = d.yo.pts;
-  $('pLetra').textContent = p.letra; $('pTipo').textContent = p.tipo; $('pPista').textContent = p.pista || '';
+  $('pLetra').textContent = p.letra; $('pTipo').textContent = p.tipo; $('pPista').textContent = (p.ayuda ? p.ayuda + '  ' : '') + (p.pista || '');
   const b = $('buzz'), est = $('pEstado');
   const respondiendo = p.sub === 'responde' && p.yoResp;
+  if (vozEn && vozDest === 'p' && !respondiendo && !(p.sub === 'espera' && !p.bloq)) pararVoz(true);
   $('pResp').style.display = respondiendo ? '' : 'none';
   $('pZona').style.display = respondiendo ? 'none' : '';
   if (respondiendo && !(antes && antes.p && antes.p.yoResp && antes.p.sub === 'responde')) {
-    $('pIn').value = ''; setTimeout(() => $('pIn').focus(), 50); vibrar([60, 40, 60]); $('pEnviar').disabled = false;
+    if (!vozEn || vozDest !== 'p') $('pIn').value = ''; if (!SR) setTimeout(() => $('pIn').focus(), 50); vibrar([60, 40, 60]); $('pEnviar').disabled = false;
   }
   b.classList.remove('pulsado');
   if (d.fase === 'intro' || p.sub === 'intro') { b.className = 'apagado'; est.textContent = '¡PREPÁRATE!'; }
@@ -279,26 +295,29 @@ $('buzz').addEventListener('pointerdown', e => {
   e.preventDefault();
   if (!E || !E.p || E.p.sub !== 'espera' || E.p.bloq) return;
   enviar({ t: 'buzz' }); $('buzz').classList.add('pulsado'); vibrar(50); Sonido.buzz();
+  escuchar('p');
 });
 $('pIn').addEventListener('input', () => { const n = Date.now(); if (n - escribeT > 150) { escribeT = n; enviar({ t: 'escribe', v: $('pIn').value }); } });
 $('pIn').addEventListener('keydown', e => { if (e.key === 'Enter') responderP(); });
 $('pEnviar').onclick = responderP;
-function responderP() { const v = $('pIn').value.trim(); if (!v) return; enviar({ t: 'resp', v }); $('pEnviar').disabled = true; $('pIn').blur(); }
+function responderP() { const v = $('pIn').value.trim(); if (!v) return; pararVoz(); enviar({ t: 'resp', v }); $('pEnviar').disabled = true; $('pIn').blur(); }
 
 /* ---------- DUELO ---------- */
 function pintarDuelo(d, antes) {
   pant('sDuelo');
   const x = d.d, mio = d.yo.equipo;
   $('dMarc').innerHTML = (x.solo ? [x.eq[mio != null ? mio : x.act]] : x.eq).map((e, k) => `<div class="${(x.solo || k === x.act) ? 'on' : ''}" style="--c:${e.c}"><span style="color:${e.c}">${e.n}</span> · ✓${e.ok} ✗${e.ko}<div class="t">⏱ ${e.t}</div></div>`).join('');
-  $('dLetra').textContent = x.letra; $('dTipo').textContent = x.tipo; $('dPista').textContent = x.miAct ? (x.pista || '') : '';
+  $('dLetra').textContent = x.letra; $('dTipo').textContent = x.tipo; $('dPista').textContent = x.miAct ? (x.ayuda ? x.ayuda + '  ' : '') + (x.pista || '') : '';
   const juego = x.miAct && x.sub === 'juega' && d.fase === 'juego';
+  if (vozEn && vozDest === 'd' && !juego) pararVoz(true);
+  $('dMic').disabled = !juego;
   $('dResp').style.display = x.miAct ? '' : 'none';
   $('dEspera').style.display = x.miAct ? 'none' : '';
   $('dEnviar').disabled = $('dPasa').disabled = !juego;
   if (!x.miAct) $('dEspTxt').innerHTML = `Turno del equipo <span style="color:${x.eq[x.act].c}">${x.eq[x.act].n}</span><br><br>🤫 ¡Shhh!`;
   const turnoClave = x.act + '|' + x.letra + '|' + x.sub;
   if (juego && turnoClave !== ultimoTurnoAct) {
-    ultimoTurnoAct = turnoClave; $('dIn').value = ''; setTimeout(() => $('dIn').focus(), 50);
+    ultimoTurnoAct = turnoClave; $('dIn').value = ''; $('dEscucha').textContent = SR ? 'Pulsa el micro y di la respuesta' : ''; if (!SR) setTimeout(() => $('dIn').focus(), 50);
     if (!(antes && antes.d && antes.d.miAct)) vibrar([60, 40, 60]);
   }
   const u = x.ultimo, clave = u ? JSON.stringify(u) + x.letra : null;
@@ -309,8 +328,8 @@ function pintarDuelo(d, antes) {
 }
 $('dIn').addEventListener('keydown', e => { if (e.key === 'Enter') responderD(); });
 $('dEnviar').onclick = responderD;
-$('dPasa').onclick = () => { enviar({ t: 'pasa' }); $('dEnviar').disabled = $('dPasa').disabled = true; vibrar(30); };
-function responderD() { const v = $('dIn').value.trim(); if (!v) return; enviar({ t: 'resp', v }); $('dEnviar').disabled = $('dPasa').disabled = true; }
+$('dPasa').onclick = () => { pararVoz(); enviar({ t: 'pasa' }); $('dEnviar').disabled = $('dPasa').disabled = true; vibrar(30); };
+function responderD() { const v = $('dIn').value.trim(); if (!v) return; pararVoz(); enviar({ t: 'resp', v }); $('dEnviar').disabled = $('dPasa').disabled = true; }
 
 /* ---------- FIN ---------- */
 function pintarFin(d) {
@@ -327,9 +346,58 @@ function pintarFin(d) {
   $('capF').style.display = d.cap ? '' : 'none';
 }
 
+/* ---------- VOZ (micrófono del móvil) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) { document.body.classList.add('nomic'); document.querySelector('#pToca small').textContent = 'ESCRÍBELO'; }
+let rec = null, vozEn = false, vozDest = null, vozCancel = false;
+async function pedirMicro() {
+  if (!SR || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); } catch (e) { }
+}
+function marcarMic(dest, on, txt) {
+  const b = $(dest + 'Mic'), e = $(dest + 'Escucha');
+  b.classList.toggle('on', on);
+  b.textContent = on ? '🔴 ESCUCHANDO… (toca para parar)' : (dest === 'p' ? '🎤 HABLAR' : '🎤 PULSA Y DI LA RESPUESTA');
+  if (txt != null) e.textContent = txt;
+}
+function pararVoz(cancelar) { if (!rec) return; vozCancel = !!cancelar; try { cancelar ? rec.abort() : rec.stop(); } catch (e) { } }
+function escuchar(dest) {
+  if (!SR) return;
+  if (rec) { vozCancel = true; try { rec.abort(); } catch (e) { } }
+  const r = new SR(); rec = r; vozDest = dest; vozCancel = false;
+  r.lang = 'es-ES'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+  let final = null;
+  const inp = $(dest + 'In');
+  r.onstart = () => { vozEn = true; marcarMic(dest, true, '🎤 ¡Di la respuesta!'); };
+  r.onresult = e => {
+    const res = e.results[e.results.length - 1], txt = res[0].transcript.trim();
+    inp.value = txt;
+    if (dest === 'p') enviar({ t: 'escribe', v: txt });
+    if (res.isFinal) final = Array.from(res).map(a => a.transcript.trim()).filter(Boolean);
+  };
+  r.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') marcarMic(dest, false, '⚠️ Permite el micrófono en el navegador (o escribe la respuesta)');
+    else if (e.error === 'no-speech') marcarMic(dest, false, 'No te he oído. Pulsa 🎤 otra vez');
+  };
+  r.onend = () => {
+    if (rec !== r) return;
+    vozEn = false; rec = null;
+    if (vozCancel) { marcarMic(dest, false, ''); return; }
+    if (!final || !final.length) { marcarMic(dest, false); return; }
+    marcarMic(dest, false, '«' + final[0] + '»');
+    vibrar(30);
+    if (dest === 'd' && final.some(a => norm(a) === 'pasapalabra')) { $('dPasa').click(); return; }
+    enviar({ t: 'resp', v: final[0], alts: final.slice(1) });
+    if (dest === 'p') $('pEnviar').disabled = true; else $('dEnviar').disabled = $('dPasa').disabled = true;
+  };
+  try { r.start(); } catch (e) { }
+}
+$('pMic').onclick = () => { if (vozEn) pararVoz(false); else escuchar('p'); };
+$('dMic').onclick = () => { if (vozEn) pararVoz(false); else escuchar('d'); };
+
 /* ---------- RELOJ LOCAL ---------- */
 setInterval(() => {
-  if (E && E.p && E.p.sub === 'responde' && E.p.yoResp) $('pBarra').style.transform = `scaleX(${Math.max(0, (plazo - Date.now()) / 12000)})`;
+  if (E && E.p && E.p.sub === 'responde' && E.p.yoResp) $('pBarra').style.transform = `scaleX(${Math.max(0, (plazo - Date.now()) / ((E.p.total) || 12000))})`;
 }, 100);
 
 /* ---------- INSTALAR Y COMPARTIR ---------- */

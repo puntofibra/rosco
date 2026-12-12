@@ -52,7 +52,7 @@ a.op.am h3{color:#ffd21f}
 <div class="mini"><button id="inst">📲 Instalar</button><button id="comp">💬 Compartir</button></div>
 <div class="como">⚡ <b>Pulsador</b>: todos contra todos, el más rápido responde.<br>⚔️ <b>Duelo</b>: equipo azul contra naranja, cada uno con su rosco y su reloj.</div>
 <div id="ios" onclick="this.style.display='none'">En iPhone: pulsa Compartir (⬆️) en Safari y luego «Añadir a pantalla de inicio».<br><br>(toca para cerrar)</div>
-<script src="preguntas.js?v=2"></script>
+<script src="preguntas.js?v=3"></script>
 <script>
 let h='';LETRAS.forEach((l,i)=>{const a=-Math.PI/2+i*2*Math.PI/LETRAS.length,x=430*Math.cos(a),y=430*Math.sin(a);h+=`<circle cx="${x}" cy="${y}" r="38" fill="#1f7bff"/><text x="${x}" y="${y+15}" text-anchor="middle" font-family="Archivo Black" font-size="40" fill="#fff">${l}</text>`});
 document.getElementById('anillo').innerHTML=h;
