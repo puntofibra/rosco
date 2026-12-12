@@ -9,6 +9,7 @@
 <link rel="icon" href="icono-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="calidad.js?v=1"></script>
 <style>
 :root{--azul:#1f7bff;--nar:#ff8a1e;--ama:#ffd21f;--verde:#22e07a;--rojo:#ff3355;--txt:#eaf2ff}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -211,6 +212,25 @@ body.flash-ko .estudio{animation:flashKo .7s}
 .esquina button{width:66px;height:66px;border-radius:50%;border:2px solid rgba(120,175,255,.5);background:rgba(10,25,70,.7);color:#fff;font-size:32px;cursor:pointer}
 .salaTag{position:absolute;top:36px;right:200px;font-size:32px;font-weight:800;color:#8fb0ea;letter-spacing:2px;z-index:20}
 .salaTag b{color:#ffd21f;font-family:'Archivo Black';letter-spacing:6px}
+
+/* ===== MODO LIGERO (teles y equipos justos) ===== */
+html.ligero *,html.ligero *::before,html.ligero *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.ligero .barra,html.ligero .foco,html.ligero .anillo{display:none!important}
+html.ligero .rosco .aro::before,html.ligero .qrcaja::before,html.ligero #arranque p,html.ligero #pista .txt .cursor{animation:none!important}
+html.ligero .logo,html.ligero .logo *{filter:none!important;animation:none!important}
+html.ligero .bola{box-shadow:0 0 10px var(--g)!important;text-shadow:none!important;transition:transform .2s!important}
+html.ligero .bola.act{animation:none!important;box-shadow:0 0 0 6px var(--g)!important}
+html.ligero .rosco .aro,html.ligero .rosco.eqA .aro,html.ligero .rosco.eqB .aro{box-shadow:none!important}
+html.ligero .rosco{transition:transform .5s ease,opacity .5s!important}
+html.ligero .peque{filter:none!important;opacity:.45}
+html.ligero body.flash-ok .estudio,html.ligero body.flash-ko .estudio{animation:none!important}
+html.ligero .reloj,html.ligero .reloj.urge,html.ligero .letraGrande,html.ligero .codigo,html.ligero #vFin h1,html.ligero #cuentaAtras,html.ligero .cuenta b{text-shadow:0 5px 0 rgba(0,0,0,.5)!important}
+html.ligero .reloj.urge,html.ligero #ayuda.ver{animation:none!important}
+html.ligero #pista,html.ligero #pista.bien,html.ligero #pista.malo,html.ligero #pista.pasa,html.ligero .qrcaja,html.ligero .modo.sel,html.ligero .eqc.on,html.ligero .fila.resp,html.ligero #pulso,html.ligero #ayuda,html.ligero .esc,html.ligero .chip,html.ligero .boton,html.ligero .boton.sec,html.ligero .suelo::after{box-shadow:none!important}
+html.ligero .boton{box-shadow:0 8px 0 #9a6200!important}
+html.ligero #pista .txt,html.ligero #pulso .q,html.ligero .esc .pos,html.ligero .esc .nom{text-shadow:none!important}
+#avisoCal{position:absolute;top:104px;right:34px;z-index:21;padding:12px 22px;border-radius:30px;background:rgba(10,25,70,.92);border:2px solid rgba(120,175,255,.5);font-size:28px;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none}
+#avisoCal.ver{opacity:1}
 </style>
 </head>
 <body>
@@ -220,8 +240,10 @@ body.flash-ko .estudio{animation:flashKo .7s}
     <div class="foco f1"></div><div class="foco f2"></div><div class="foco f3"></div>
     <div class="suelo"></div>
   </div>
+  <div id="avisoCal"></div>
   <div class="salaTag" id="salaTag" style="display:none">SALA <b id="salaTagCod"></b> · únete desde el móvil</div>
   <div class="esquina">
+    <button id="btnCal" title="Calidad gráfica: automática, ligera o con todos los efectos">🅰</button>
     <button id="btnVoz" title="Leer pistas en voz alta">🔊</button>
     <button id="btnPant" title="Pantalla completa">⛶</button>
   </div>
@@ -300,8 +322,10 @@ const FX = (() => {
   function bucle() {
     cx.clearRect(0, 0, cv.width, cv.height);
     ps = ps.filter(p => p.v > 0);
+    const lig = window.CALIDAD && CALIDAD.ligero();
     for (const p of ps) {
       p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= p.fr; p.vy *= p.fr; p.r += p.vr; p.v -= p.d;
+      if (lig) { cx.globalAlpha = p.v > 1 ? 1 : p.v; cx.fillStyle = p.c; cx.fillRect(p.x - p.t, p.y - p.t * .5, p.t * 2, p.t); continue; }
       cx.save(); cx.globalAlpha = Math.max(0, Math.min(1, p.v)); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c;
       if (p.chispa) { cx.shadowColor = p.c; cx.shadowBlur = 12; cx.beginPath(); cx.arc(0, 0, p.t, 0, 7); cx.fill(); }
       else cx.fillRect(-p.t, -p.t * .45, p.t * 2, p.t * .9);
@@ -313,7 +337,8 @@ const FX = (() => {
   return {
     confeti(n, colores) {
       const W = cv.width, H = cv.height, k = H / 1080;
-      for (let i = 0; i < (n || 220); i++) {
+      n = n || 220; if (window.CALIDAD && CALIDAD.ligero()) n = Math.min(40, Math.round(n * .18));
+      for (let i = 0; i < n; i++) {
         const izq = i % 2 === 0;
         ps.push({ x: izq ? -20 : W + 20, y: H * (.55 + Math.random() * .4), vx: (izq ? 1 : -1) * (8 + Math.random() * 16) * k, vy: -(14 + Math.random() * 18) * k,
           g: .38 * k, fr: .985, r: Math.random() * 6, vr: (Math.random() - .5) * .35, t: (7 + Math.random() * 8) * k, v: 1.6 + Math.random(), d: .006,
@@ -323,7 +348,8 @@ const FX = (() => {
     },
     chispas(el, color, n) {
       const b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, k = cv.height / 1080;
-      for (let i = 0; i < (n || 40); i++) {
+      n = n || 40; if (window.CALIDAD && CALIDAD.ligero()) n = Math.round(n * .3);
+      for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2, s = (4 + Math.random() * 12) * k;
         ps.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: .15 * k, fr: .94, r: 0, vr: 0, t: (2 + Math.random() * 4) * k, v: 1, d: .022, c: color, chispa: true });
       }
@@ -342,6 +368,13 @@ let voz = true; try { voz = localStorage.getItem('rosco_voz') !== '0'; } catch (
 function pintarVoz() { $('btnVoz').textContent = voz ? '🔊' : '🔇'; }
 pintarVoz();
 $('btnVoz').onclick = () => { voz = !voz; try { localStorage.setItem('rosco_voz', voz ? '1' : '0'); } catch (e) { } pintarVoz(); if (!voz && window.speechSynthesis) speechSynthesis.cancel(); };
+let avisoCalT;
+function pintarCal(avisar) {
+  const m = CALIDAD.modo(); $('btnCal').textContent = m === 'pro' ? '✨' : m === 'ligero' ? '⚡' : '🅰';
+  if (avisar) { const a = $('avisoCal'); a.textContent = CALIDAD.texto(); a.classList.add('ver'); clearTimeout(avisoCalT); avisoCalT = setTimeout(() => a.classList.remove('ver'), 2500); }
+}
+$('btnCal').onclick = () => { CALIDAD.ciclar(); pintarCal(true); };
+addEventListener('calidad', () => pintarCal(false)); pintarCal(false);
 $('btnPant').onclick = () => { const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => { })).call(d); else document.exitFullscreen(); };
 function decir(t) {
   if (!voz || !window.speechSynthesis) return;

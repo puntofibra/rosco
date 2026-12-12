@@ -14,6 +14,7 @@
 <link rel="icon" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<script src="calidad.js?v=1"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%;background:#01030b;color:#eaf2ff;font-family:'Barlow Condensed',system-ui,sans-serif}
@@ -39,6 +40,9 @@ a.op.am h3{color:#ffd21f}
 .mini button{font-family:inherit;font-weight:800;font-size:20px;padding:12px 20px;border-radius:30px;border:2px solid rgba(120,175,255,.5);background:rgba(10,25,70,.7);color:#fff;cursor:pointer}
 .como{max-width:640px;margin-top:34px;font-size:21px;color:#9fbaf0;line-height:1.35;text-align:center;position:relative}
 #ios{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9;align-items:center;justify-content:center;padding:30px;text-align:center;font-size:24px;font-weight:700}
+html.ligero body::before{display:none}
+html.ligero .anillo{animation:none}
+html.ligero .logo{filter:none}
 </style>
 </head>
 <body>
@@ -52,8 +56,8 @@ a.op.am h3{color:#ffd21f}
 <div class="mini"><button id="inst">📲 Instalar</button><button id="comp">💬 Compartir</button></div>
 <div class="como">⚡ <b>Pulsador</b>: todos contra todos, el más rápido responde.<br>⚔️ <b>Duelo</b>: equipo azul contra naranja, cada uno con su rosco y su reloj.</div>
 <div id="ios" onclick="this.style.display='none'">En iPhone: pulsa Compartir (⬆️) en Safari y luego «Añadir a pantalla de inicio».<br><br>(toca para cerrar)</div>
-<script src="preguntas.js?v=3"></script>
 <script>
+const LETRAS = ['A','B','C','D','E','F','G','H','I','J','L','M','N','Ñ','O','P','Q','R','S','T','U','V','X','Y','Z'];
 let h='';LETRAS.forEach((l,i)=>{const a=-Math.PI/2+i*2*Math.PI/LETRAS.length,x=430*Math.cos(a),y=430*Math.sin(a);h+=`<circle cx="${x}" cy="${y}" r="38" fill="#1f7bff"/><text x="${x}" y="${y+15}" text-anchor="middle" font-family="Archivo Black" font-size="40" fill="#fff">${l}</text>`});
 document.getElementById('anillo').innerHTML=h;
 let ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e});
