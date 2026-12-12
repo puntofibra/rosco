@@ -369,7 +369,7 @@ function flash(tipo) {
 let voz = true; try { voz = localStorage.getItem('rosco_voz') !== '0'; } catch (e) { }
 function pintarVoz() { $('btnVoz').textContent = voz ? '🔊' : '🔇'; }
 pintarVoz();
-$('btnVoz').onclick = () => { voz = !voz; try { localStorage.setItem('rosco_voz', voz ? '1' : '0'); } catch (e) { } pintarVoz(); if (!voz && window.speechSynthesis) speechSynthesis.cancel(); };
+$('btnVoz').onclick = () => { voz = !voz; try { localStorage.setItem('rosco_voz', voz ? '1' : '0'); } catch (e) { } pintarVoz(); if (!voz) callarVoz(); };
 let avisoCalT;
 function pintarCal(avisar) {
   const m = CALIDAD.modo(); $('btnCal').textContent = m === 'pro' ? '✨' : m === 'ligero' ? '⚡' : '🅰';
@@ -378,15 +378,49 @@ function pintarCal(avisar) {
 $('btnCal').onclick = () => { CALIDAD.ciclar(); pintarCal(true); };
 addEventListener('calidad', () => pintarCal(false)); pintarCal(false);
 $('btnPant').onclick = () => { const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => { })).call(d); else document.exitFullscreen(); };
+/* La voz del presentador: en PC usa la voz del navegador; en teles (que casi nunca la traen)
+   usa la voz de Google en un audio normal, que suena en cualquier tele. */
+const vozTV = new Audio(); vozTV.preload = 'auto';
+let colaVoz = [], vozTurno = 0;
+function hayVozNavegador() {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
+  if (/Tizen|Web0S|webOS|SMART-TV|SmartTV|HbbTV|VIDAA|AFT[A-Z]|Android TV/i.test(navigator.userAgent)) return false;
+  const vs = speechSynthesis.getVoices();
+  return !vs.length || vs.some(v => /^es/i.test(v.lang));
+}
+function trocear(t) {
+  const out = []; t = String(t).replace(/\s+/g, ' ').trim();
+  while (t.length > 180) {
+    let i = Math.max(t.lastIndexOf('. ', 180), t.lastIndexOf(', ', 180), t.lastIndexOf('; ', 180));
+    if (i < 60) i = t.lastIndexOf(' ', 180); if (i < 1) i = 180;
+    out.push(t.slice(0, i + 1).trim()); t = t.slice(i + 1).trim();
+  }
+  if (t) out.push(t); return out;
+}
+function sonarTrozo(turno) {
+  if (turno !== vozTurno || !colaVoz.length) return;
+  const q = colaVoz.shift();
+  vozTV.onended = vozTV.onerror = () => sonarTrozo(turno);
+  vozTV.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=es&ttsspeed=' + (nino() ? '0.85' : '1') + '&q=' + encodeURIComponent(q);
+  const pr = vozTV.play(); if (pr && pr.catch) pr.catch(() => { });
+}
+function callarVoz() { vozTurno++; colaVoz = []; try { vozTV.pause(); } catch (e) { } try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { } }
 function decir(t) {
-  if (!voz || !window.speechSynthesis) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = nino() ? .9 : 1.03; u.pitch = 1;
-    const v = speechSynthesis.getVoices().find(v => /^es(-|_)ES/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^es/i.test(v.lang));
-    if (v) u.voice = v;
-    speechSynthesis.speak(u);
-  } catch (e) { }
+  if (!voz || !t) return;
+  callarVoz();
+  if (hayVozNavegador()) {
+    try {
+      const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = nino() ? .9 : 1.03; u.pitch = 1;
+      const v = speechSynthesis.getVoices().find(v => /^es(-|_)ES/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^es/i.test(v.lang));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u); return;
+    } catch (e) { }
+  }
+  colaVoz = trocear(t); sonarTrozo(vozTurno);
+}
+// Desbloquea el audio de la voz con la primera pulsación (las teles no dejan sonar audio sin pulsar antes)
+function desbloquearVoz() {
+  try { vozTV.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; const pr = vozTV.play(); if (pr && pr.catch) pr.catch(() => { }); } catch (e) { }
 }
 
 /* ================= ROSCO (dibujo) ================= */
@@ -597,7 +631,7 @@ async function empezar() {
   if (!conectados().length) { $('avisoLobby').textContent = '⚠️ Necesitas al menos un jugador conectado. Escanea el QR.'; return; }
   if (S.fase === 'intro' || S.fase === 'juego') return;
   S.fase = 'intro';
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  callarVoz();
   jugadores().forEach(j => j.pts = 0);
   verVista('vJuego'); ocultarPista(); $('pulso').classList.remove('ver');
   const r0 = montarRosco($('r0')), r1 = montarRosco($('r1'));
@@ -631,7 +665,7 @@ function pBuzz(id) {
   if (S.fase !== 'juego' || P.sub !== 'espera' || P.bloq.includes(id)) return;
   P.sub = 'responde'; P.resp = id; P.tFin = Date.now() + T().resp;
   const j = S.jug[id];
-  Sonido.buzz(); if (window.speechSynthesis) speechSynthesis.cancel();
+  Sonido.buzz(); callarVoz();
   $('pulso').style.setProperty('--pc', j.color); $('pulsoQ').textContent = j.nombre.toUpperCase(); $('pulsoEscr').textContent = '';
   $('pulso').classList.add('ver');
   pintarJuego(); difundir();
@@ -813,7 +847,7 @@ setInterval(() => {
 /* ================= FIN ================= */
 async function terminar() {
   S.fase = 'fin'; ocultarPista(); $('pulso').classList.remove('ver');
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  callarVoz();
   let html = '';
   if (P) {
     const rk = jugadores().slice().sort((a, b) => b.pts - a.pts);
@@ -847,6 +881,7 @@ async function arrancar(e) {
   if (arrancando || !$('arranque')) return;
   arrancando = true;
   try { Sonido.desbloquear(); } catch (x) { }
+  desbloquearVoz();
   const ov = $('arranque'); ov.querySelector('p').textContent = 'CREANDO SALA…'; $('errArr').textContent = '';
   try {
     conexion = new SalaTV({ onMsg, onCaida });
