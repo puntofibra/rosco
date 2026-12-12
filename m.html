@@ -136,7 +136,7 @@ body:not(.nomic) #pIn,body:not(.nomic) #dIn,body:not(.nomic) #pEnviar,body:not(.
   <h2>JUGADORES</h2>
   <div class="lista" id="listaL"></div>
   <div class="cap" id="capL" style="display:none"></div>
-  <div class="nota" id="esperaL" style="margin-top:20px">Esperando a que el capitán empiece… 👀</div>
+  <div class="nota" id="esperaL" style="margin-top:20px">Esperando a que el anfitrión empiece… 👀</div>
 </section>
 
 <!-- PULSADOR -->
@@ -177,7 +177,7 @@ body:not(.nomic) #pIn,body:not(.nomic) #dIn,body:not(.nomic) #pEnviar,body:not(.
   <div class="logo" style="font-size:50px"><small>EL</small>ROSCO</div>
   <div class="grandeTxt" id="fTit" style="color:#ffd21f;margin-top:16px"></div>
   <div class="podioM" id="fLista"></div>
-  <div class="cap" id="capF" style="display:none"><h3>👑 ERES EL CAPITÁN</h3>
+  <div class="cap" id="capF" style="display:none"><h3>👑 ERES EL ANFITRIÓN</h3>
     <button class="btn" onclick="cap('empezar')">↻ OTRA PARTIDA</button>
     <button class="btn sec" onclick="cap('sala')">⌂ VOLVER A LA SALA</button></div>
 </section>
@@ -256,7 +256,7 @@ function pintarLobby(d) {
   const c = $('capL');
   if (d.cap) {
     c.style.display = '';
-    c.innerHTML = `<h3>👑 ERES EL CAPITÁN</h3>
+    c.innerHTML = `<h3>👑 ERES EL ANFITRIÓN</h3>
       <div class="seg"><span class="${d.nivel === 'infantil' ? 'sel' : ''}" onclick="cap('nivel','infantil')">🧒 INFANTIL</span><span class="${d.nivel !== 'infantil' ? 'sel' : ''}" onclick="cap('nivel','normal')">🧑 ADULTOS</span></div>
       <div class="seg"><span class="${d.modo === 'pulsador' ? 'sel' : ''}" onclick="cap('modo','pulsador')">⚡ PULSADOR</span><span class="${d.modo === 'duelo' ? 'sel' : ''}" onclick="cap('modo','duelo')">⚔️ DUELO</span></div>
       ${d.modo === 'duelo' ? `<div class="seg">${(d.tiempos || [100, 150, 200]).map(s => `<span class="${d.tiempo === s ? 'sel' : ''}" onclick="cap('tiempo',${s})">${s} s</span>`).join('')}</div>` : ''}
