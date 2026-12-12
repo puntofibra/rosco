@@ -7,8 +7,12 @@ async function api(o) {
   let ultimo;
   for (let i = 0; i < 3; i++) {
     try {
-      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) });
-      return await r.json();
+      const ac = window.AbortController ? new AbortController() : null;
+      const to = setTimeout(() => { try { ac && ac.abort(); } catch (x) { } }, 15000);
+      const peticion = fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o), signal: ac ? ac.signal : undefined })
+        .then(r => r.json());
+      const limite = new Promise((_, rej) => setTimeout(() => rej(new Error('la conexión tarda demasiado')), 16000));
+      try { return await Promise.race([peticion, limite]); } finally { clearTimeout(to); }
     } catch (e) { ultimo = e; await dormir(400 * (i + 1)); }
   }
   throw ultimo;
@@ -74,10 +78,11 @@ const Sonido = (() => {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
       ctx = new AC(); master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended') { try { const pr = ctx.resume(); if (pr && pr.catch) pr.catch(() => { }); } catch (e) { } }
     return ctx;
   }
-  function tono(f, dur, tipo, vol, t0, fFin) {
+  const seguro = fn => function () { try { return fn.apply(this, arguments); } catch (e) { } };
+  const tono = seguro(function (f, dur, tipo, vol, t0, fFin) {
     const x = c(); if (!x) return;
     const t = x.currentTime + (t0 || 0), o = x.createOscillator(), g = x.createGain();
     o.type = tipo || 'sine'; o.frequency.setValueAtTime(f, t);
@@ -85,8 +90,8 @@ const Sonido = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .2, t + .012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
-  }
-  function ruido(dur, vol, f1, f2, t0) {
+  });
+  const ruido = seguro(function (dur, vol, f1, f2, t0) {
     const x = c(); if (!x) return;
     const t = x.currentTime + (t0 || 0), n = x.sampleRate * dur, b = x.createBuffer(1, n, x.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
@@ -95,9 +100,9 @@ const Sonido = (() => {
     f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
     const g = x.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur);
-  }
+  });
   return {
-    desbloquear() { c(); tono(20, .01, 'sine', .0002); },
+    desbloquear() { try { c(); } catch (e) { } tono(20, .01, 'sine', .0002); },
     tic() { tono(1500, .04, 'square', .07); },
     tac() { tono(1000, .05, 'square', .09); },
     letra(i) { tono(320 + i * 30, .09, 'triangle', .12); },

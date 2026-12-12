@@ -277,10 +277,11 @@ body.flash-ko .estudio{animation:flashKo .7s}
 <canvas id="fx"></canvas>
 <div id="arranque"><div class="logo"><span class="el">EL</span>ROSCO</div><p>PULSA PARA ENCENDER EL PLATÓ</p><div class="err" id="errArr"></div></div>
 
+<script>window.onerror = function (m, f, l) { var x = document.getElementById('errArr'); if (x) x.textContent = 'Error: ' + m + ' (' + String(f || '').split('/').pop() + ':' + l + ')'; };</script>
 <script src="qrcode.js"></script>
 <script src="preguntas.js?v=4"></script>
 <script src="preguntas-ninos.js?v=4"></script>
-<script src="comun.js?v=3"></script>
+<script src="comun.js?v=5"></script>
 <script>
 /* ================= ESCALADO A LA PANTALLA ================= */
 const esc = document.getElementById('esc');
@@ -805,14 +806,18 @@ async function terminar() {
 }
 
 /* ================= ARRANQUE ================= */
-async function arrancar() {
-  Sonido.desbloquear();
-  const ov = $('arranque'); ov.onclick = null; ov.querySelector('p').textContent = 'CREANDO SALA…';
+let arrancando = false;
+async function arrancar(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  if (arrancando || !$('arranque')) return;
+  arrancando = true;
+  try { Sonido.desbloquear(); } catch (x) { }
+  const ov = $('arranque'); ov.querySelector('p').textContent = 'CREANDO SALA…'; $('errArr').textContent = '';
   try {
     conexion = new SalaTV({ onMsg, onCaida });
     sala = await conexion.crear();
   } catch (e) {
-    ov.querySelector('p').textContent = 'PULSA PARA REINTENTAR'; $('errArr').textContent = 'No se pudo crear la sala: ' + e; ov.onclick = arrancar; return;
+    ov.querySelector('p').textContent = 'PULSA PARA REINTENTAR'; $('errArr').textContent = 'No se pudo crear la sala: ' + (e && e.message || e); arrancando = false; return;
   }
   const url = new URL('m.html?s=' + sala, location.href).href;
   const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
@@ -823,10 +828,11 @@ async function arrancar() {
   Sonido.intro(); FX.confeti(120);
   pintarLobby();
 }
-$('arranque').onclick = arrancar;
+/* Mandos de TV: unos mandan clic, otros solo «Enter»/OK (13) o el botón de aceptar de Samsung (29443) */
+['click', 'mouseup', 'touchend', 'pointerup'].forEach(t => $('arranque').addEventListener(t, arrancar));
 addEventListener('keydown', e => {
-  if (e.key === 'Enter' || e.keyCode === 13) {
-    if ($('arranque')) arrancar();
+  if (e.key === 'Enter' || e.keyCode === 13 || e.keyCode === 29443 || e.key === ' ' || e.keyCode === 32) {
+    if ($('arranque')) { arrancar(e); return; }
     else if (S.fase === 'lobby' || S.fase === 'fin') empezar();
   }
 });
