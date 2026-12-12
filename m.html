@@ -109,6 +109,8 @@ input:focus{border-color:#ffd21f;box-shadow:0 0 24px rgba(255,210,31,.4)}
 @keyframes micOn{50%{filter:brightness(1.3)}}
 .escucha{font-family:'Archivo Black';font-size:22px;color:#ff8aa0;text-align:center;margin-top:10px;min-height:28px}
 .nomic .mic{display:none}
+body:not(.nomic) #pIn,body:not(.nomic) #dIn,body:not(.nomic) #pEnviar,body:not(.nomic) #dEnviar{display:none!important}
+.escucha{font-size:26px}
 #iosAyuda{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:30px;text-align:center;font-size:24px;font-weight:700;line-height:1.3}
 </style>
 </head>
@@ -147,7 +149,7 @@ input:focus{border-color:#ffd21f;box-shadow:0 0 24px rgba(255,210,31,.4)}
     <div class="estadoTxt" id="pEstado"></div>
   </div>
   <div class="resp" id="pResp" style="display:none">
-    <div class="grandeTxt" id="pToca">¡TE TOCA!<br><small style="font-size:22px">DILO O ESCRÍBELO</small></div>
+    <div class="grandeTxt" id="pToca">¡TE TOCA!<br><small style="font-size:22px">¡DILO EN VOZ ALTA!</small></div>
     <div class="barraT"><div id="pBarra"></div></div>
     <div class="escucha" id="pEscucha"></div>
     <input id="pIn" autocomplete="off" autocorrect="off" spellcheck="false" style="margin-top:8px" placeholder="o escríbela aquí">
@@ -371,12 +373,12 @@ function escuchar(dest) {
   r.onstart = () => { vozEn = true; marcarMic(dest, true, '🎤 ¡Di la respuesta!'); };
   r.onresult = e => {
     const res = e.results[e.results.length - 1], txt = res[0].transcript.trim();
-    inp.value = txt;
+    inp.value = txt; $(dest + 'Escucha').textContent = '«' + txt + '»';
     if (dest === 'p') enviar({ t: 'escribe', v: txt });
     if (res.isFinal) final = Array.from(res).map(a => a.transcript.trim()).filter(Boolean);
   };
   r.onerror = e => {
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') marcarMic(dest, false, '⚠️ Permite el micrófono en el navegador (o escribe la respuesta)');
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') marcarMic(dest, false, '⚠️ Permite el micrófono en el navegador');
     else if (e.error === 'no-speech') marcarMic(dest, false, 'No te he oído. Pulsa 🎤 otra vez');
   };
   r.onend = () => {
