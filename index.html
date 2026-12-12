@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EL ROSCO · El juego de las letras</title>
+<meta name="theme-color" content="#030716">
+<meta name="description" content="El juego de las letras en la tele. Tu móvil es el pulsador.">
+<meta property="og:title" content="EL ROSCO · El juego de las letras">
+<meta property="og:description" content="La tele es el plató y tu móvil el pulsador. ¡Juega con amigos y familia!">
+<meta property="og:image" content="https://puntofibra.github.io/rosco/og.png">
+<meta property="og:url" content="https://puntofibra.github.io/rosco/">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:#01030b;color:#eaf2ff;font-family:'Barlow Condensed',system-ui,sans-serif}
+body{background:radial-gradient(ellipse 120% 70% at 50% 115%,#0d3a9a,#071a52 40%,#02071c 70%,#01030b);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:conic-gradient(from 180deg at 30% -10%,transparent 160deg,rgba(150,195,255,.13) 172deg,transparent 184deg),conic-gradient(from 180deg at 70% -10%,transparent 168deg,rgba(150,195,255,.1) 180deg,transparent 192deg);animation:f 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes f{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.anillo{position:fixed;width:min(150vw,900px);height:min(150vw,900px);opacity:.13;animation:g 60s linear infinite;pointer-events:none}
+@keyframes g{to{transform:rotate(360deg)}}
+.logo{font-family:'Archivo Black',sans-serif;font-size:min(26vw,170px);line-height:.88;text-align:center;letter-spacing:3px;position:relative;
+ background:linear-gradient(180deg,#fff 0%,#d7e6ff 38%,#6fa4ff 52%,#fff 58%,#b9d2ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #0b2a7a) drop-shadow(0 0 30px rgba(70,140,255,.7))}
+.logo small{display:block;font-size:.42em;letter-spacing:.4em;padding-left:.4em}
+p.sub{font-size:min(6vw,30px);font-weight:600;color:#bcd3ff;margin:20px 0 34px;text-align:center}
+.ops{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;position:relative}
+a.op{width:min(86vw,320px);padding:26px 22px;border-radius:28px;text-decoration:none;color:#fff;text-align:center;transition:transform .2s;
+ background:linear-gradient(180deg,rgba(30,60,150,.7),rgba(8,20,60,.85));border:3px solid rgba(120,175,255,.45);box-shadow:0 0 40px rgba(40,110,255,.35)}
+a.op:hover{transform:translateY(-6px)}
+a.op .i{font-size:64px}
+a.op h3{font-family:'Archivo Black';font-size:30px;letter-spacing:2px;margin:6px 0}
+a.op span{font-size:21px;color:#bcd3ff;font-weight:600}
+a.op.am{border-color:#ffd21f;box-shadow:0 0 50px rgba(255,210,31,.35)}
+a.op.am h3{color:#ffd21f}
+.mini{display:flex;gap:12px;margin-top:30px;position:relative}
+.mini button{font-family:inherit;font-weight:800;font-size:20px;padding:12px 20px;border-radius:30px;border:2px solid rgba(120,175,255,.5);background:rgba(10,25,70,.7);color:#fff;cursor:pointer}
+.como{max-width:640px;margin-top:34px;font-size:21px;color:#9fbaf0;line-height:1.35;text-align:center;position:relative}
+#ios{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9;align-items:center;justify-content:center;padding:30px;text-align:center;font-size:24px;font-weight:700}
+</style>
+</head>
+<body>
+<svg class="anillo" viewBox="-500 -500 1000 1000" id="anillo"></svg>
+<div class="logo"><small>EL</small>ROSCO</div>
+<p class="sub">El juego de las letras · la tele es el plató, tu móvil el pulsador</p>
+<div class="ops">
+  <a class="op am" href="tv.html"><div class="i">📺</div><h3>SOY LA TV</h3><span>Abre esto en la tele o el ordenador para crear la partida</span></a>
+  <a class="op" href="m.html"><div class="i">📱</div><h3>SOY JUGADOR</h3><span>Únete con el código o escanea el QR de la tele</span></a>
+</div>
+<div class="mini"><button id="inst">📲 Instalar</button><button id="comp">💬 Compartir</button></div>
+<div class="como">⚡ <b>Pulsador</b>: todos contra todos, el más rápido responde.<br>⚔️ <b>Duelo</b>: equipo azul contra naranja, cada uno con su rosco y su reloj.</div>
+<div id="ios" onclick="this.style.display='none'">En iPhone: pulsa Compartir (⬆️) en Safari y luego «Añadir a pantalla de inicio».<br><br>(toca para cerrar)</div>
+<script src="preguntas.js"></script>
+<script>
+let h='';LETRAS.forEach((l,i)=>{const a=-Math.PI/2+i*2*Math.PI/LETRAS.length,x=430*Math.cos(a),y=430*Math.sin(a);h+=`<circle cx="${x}" cy="${y}" r="38" fill="#1f7bff"/><text x="${x}" y="${y+15}" text-anchor="middle" font-family="Archivo Black" font-size="40" fill="#fff">${l}</text>`});
+document.getElementById('anillo').innerHTML=h;
+let ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e});
+document.getElementById('inst').onclick=()=>{if(ip){ip.prompt();ip=null}else if(/iphone|ipad|ipod/i.test(navigator.userAgent))document.getElementById('ios').style.display='flex';else alert('Abre el menú del navegador y elige «Instalar aplicación».')};
+document.getElementById('comp').onclick=async()=>{const url='https://puntofibra.github.io/rosco/',t='🔤 ¡Juega a EL ROSCO! El juego de las letras en la tele, tu móvil es el pulsador';if(navigator.share){try{await navigator.share({title:'EL ROSCO',text:t,url})}catch(e){}return}location.href='https://wa.me/?text='+encodeURIComponent(t+' 👉 '+url)};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>EL ROSCO · Pulsador</title>
+<meta name="theme-color" content="#030716">
+<meta property="og:title" content="EL ROSCO · ¡Únete a la partida!">
+<meta property="og:description" content="El juego de las letras en la tele. Tu móvil es el pulsador.">
+<meta property="og:image" content="https://puntofibra.github.io/rosco/og.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pc:#ffd21f;--txt:#eaf2ff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#01030b;color:var(--txt);font-family:'Barlow Condensed',system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+body{background:radial-gradient(ellipse 120% 70% at 50% 115%,#0d3a9a,#071a52 40%,#02071c 70%,#01030b)}
+body::before{content:'';position:fixed;inset:0;background:conic-gradient(from 180deg at 50% -10%,transparent 160deg,rgba(150,195,255,.12) 175deg,transparent 190deg);animation:foco 8s ease-in-out infinite alternate;pointer-events:none}
+@keyframes foco{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.pant{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom));overflow-y:auto}
+.pant.on{display:flex}
+.logo{font-family:'Archivo Black',sans-serif;font-size:76px;line-height:.9;text-align:center;letter-spacing:2px;
+ background:linear-gradient(180deg,#fff 0%,#d7e6ff 38%,#6fa4ff 52%,#fff 58%,#b9d2ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #0b2a7a) drop-shadow(0 0 20px rgba(70,140,255,.7))}
+.logo small{display:block;font-size:.4em;letter-spacing:12px}
+h2{font-family:'Archivo Black';font-size:26px;letter-spacing:2px;margin:14px 0 8px;text-align:center}
+.campo{width:100%;max-width:420px;margin-top:14px}
+.campo label{display:block;font-size:20px;font-weight:800;letter-spacing:2px;color:#9fbaf0;margin-bottom:6px}
+input{width:100%;font-family:'Archivo Black';font-size:30px;padding:14px 18px;border-radius:18px;border:3px solid rgba(120,175,255,.45);background:rgba(5,15,50,.8);color:#fff;outline:none;user-select:text;-webkit-user-select:text}
+input::placeholder{color:rgba(160,190,255,.35);font-size:24px}
+input:focus{border-color:#ffd21f;box-shadow:0 0 24px rgba(255,210,31,.4)}
+#inCod{text-transform:uppercase;letter-spacing:14px;text-align:center;font-size:44px}
+.btn{width:100%;max-width:420px;font-family:'Archivo Black';font-size:28px;letter-spacing:2px;border:0;border-radius:20px;padding:18px;margin-top:16px;cursor:pointer;color:#2b1800;
+ background:linear-gradient(180deg,#fff2a0,#ffd21f 40%,#f0a400);box-shadow:0 7px 0 #9a6200,0 0 30px rgba(255,210,31,.4)}
+.btn:active{transform:translateY(5px);box-shadow:0 2px 0 #9a6200}
+.btn.sec{background:linear-gradient(180deg,#d7e6ff,#8fb5ff 45%,#4a78e0);color:#06184a;box-shadow:0 7px 0 #1f3f9a}
+.btn.azul{background:linear-gradient(180deg,#bcd7ff,#1f7bff 50%,#0b47b0);color:#fff;box-shadow:0 7px 0 #062a70}
+.btn.nar{background:linear-gradient(180deg,#ffd9b0,#ff8a1e 50%,#b85600);color:#fff;box-shadow:0 7px 0 #6e3300}
+.btn:disabled{opacity:.45}
+.mini{display:flex;gap:10px;margin-top:22px}
+.mini button{font-family:'Barlow Condensed';font-weight:800;font-size:19px;padding:10px 16px;border-radius:30px;border:2px solid rgba(120,175,255,.5);background:rgba(10,25,70,.7);color:#fff}
+.nota{font-size:19px;color:#9fbaf0;text-align:center;margin-top:12px;max-width:420px;line-height:1.2}
+.err{color:#ff8aa0;font-weight:800;font-size:22px;text-align:center;margin-top:10px;min-height:26px}
+.lista{width:100%;max-width:420px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.chip{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:30px;font-size:20px;font-weight:800;background:rgba(255,255,255,.08);border:2px solid var(--c)}
+.chip i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 45%,#000 130%)}
+.chip.off{opacity:.35}
+.yo{display:flex;align-items:center;gap:12px;font-family:'Archivo Black';font-size:30px;margin-top:8px}
+.yo i{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--pc) 45%,#000 130%);box-shadow:0 0 20px var(--pc)}
+.equipos{display:flex;gap:12px;width:100%;max-width:420px}
+.equipos .btn{font-size:22px;padding:14px 6px}
+.equipos .btn.sel{outline:4px solid #fff;transform:scale(1.04)}
+.cap{width:100%;max-width:420px;margin-top:18px;padding:16px;border-radius:22px;border:2px dashed rgba(255,210,31,.6);background:rgba(255,210,31,.06)}
+.cap h3{font-family:'Archivo Black';font-size:20px;color:#ffd21f;letter-spacing:2px;text-align:center}
+.seg{display:flex;gap:8px;margin-top:10px}
+.seg span{flex:1;text-align:center;padding:10px 4px;border-radius:14px;border:2px solid rgba(120,175,255,.45);font-weight:800;font-size:20px}
+.seg span.sel{background:#ffd21f;color:#2b1800;border-color:#ffd21f}
+/* PULSADOR */
+.cabeza{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px;color:#9fbaf0}
+.cabeza b{font-family:'Archivo Black';color:#fff;font-size:26px}
+.letraBox{display:flex;align-items:center;gap:14px;margin-top:8px}
+.bolaL{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Archivo Black';font-size:40px;color:#3a2300;
+ background:radial-gradient(circle at 34% 28%,#fff7b3 0%,#ffd21f 30%,#e09a00 70%,#7a4a00 100%);box-shadow:0 0 30px rgba(255,210,31,.7)}
+.letraBox small{font-size:20px;font-weight:800;letter-spacing:2px;color:#9fbaf0}
+.pistaM{font-size:24px;font-weight:700;text-align:center;margin:10px 0 4px;min-height:58px;line-height:1.15;max-width:460px}
+.zona{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px}
+#buzz{width:min(78vw,52vh,360px);height:min(78vw,52vh,360px);border-radius:50%;border:0;position:relative;cursor:pointer;
+ font-family:'Archivo Black';font-size:clamp(34px,10vw,54px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.35);letter-spacing:2px;
+ background:radial-gradient(circle at 36% 28%,#fff 0%,var(--pc) 22%,color-mix(in srgb,var(--pc) 55%,#000) 72%,#000 115%);
+ box-shadow:0 18px 0 color-mix(in srgb,var(--pc) 40%,#000),0 0 70px color-mix(in srgb,var(--pc) 70%,transparent),inset 0 -14px 30px rgba(0,0,0,.35);
+ transition:transform .08s,box-shadow .08s,filter .3s}
+#buzz::before{content:'';position:absolute;inset:-18px;border-radius:50%;border:4px solid var(--pc);opacity:.6;animation:onda 1.4s ease-out infinite}
+@keyframes onda{from{transform:scale(.92);opacity:.8}to{transform:scale(1.18);opacity:0}}
+#buzz.pulsado{transform:translateY(14px);box-shadow:0 4px 0 color-mix(in srgb,var(--pc) 40%,#000),0 0 120px var(--pc)}
+#buzz.apagado{filter:grayscale(1) brightness(.5)}
+#buzz.apagado::before{display:none}
+.estadoTxt{font-family:'Archivo Black';font-size:26px;text-align:center;margin-top:30px;min-height:34px;letter-spacing:1px}
+.barraT{width:100%;max-width:420px;height:12px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:12px}
+.barraT div{height:100%;width:100%;background:linear-gradient(90deg,#22e07a,#ffd21f,#ff3355);transform-origin:left;transition:transform .1s linear}
+.resp{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center}
+.resp input{text-align:center;text-transform:uppercase}
+.fila2{display:flex;gap:12px;width:100%;max-width:440px}
+.fila2 .btn{font-size:19px;letter-spacing:0;padding:16px 4px}
+.btn.verde{background:linear-gradient(180deg,#c8ffd9,#22e07a 45%,#0b9a48);color:#002812;box-shadow:0 7px 0 #05582a}
+.btn.pasa{background:linear-gradient(180deg,#e0f3ff,#7fd0ff 45%,#1f8ad6);color:#00203a;box-shadow:0 7px 0 #0b4f80}
+.marcD{display:flex;gap:10px;width:100%;max-width:440px;margin-top:6px}
+.marcD>div{flex:1;border-radius:16px;padding:8px 10px;border:2px solid var(--c);background:rgba(10,25,70,.6);font-weight:800;font-size:19px;text-align:center;line-height:1.15}
+.marcD .t{font-family:'Archivo Black';font-size:30px;color:#fff}
+.marcD>div.on{box-shadow:0 0 24px var(--c)}
+.marcD b{font-family:'Archivo Black';font-size:26px;color:var(--c)}
+.grandeTxt{font-family:'Archivo Black';font-size:34px;text-align:center;line-height:1.1;margin-top:10px}
+.res{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Archivo Black';font-size:30vw;pointer-events:none;opacity:0;z-index:30}
+.res.ver{animation:resA 1s ease-out}
+@keyframes resA{0%{opacity:0;transform:scale(2.4)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.8)}}
+#conex{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:rgba(1,3,11,.88);font-family:'Archivo Black';font-size:26px;text-align:center;padding:30px}
+#conex.on{display:flex}
+.rueda{width:70px;height:70px;border-radius:50%;border:7px solid rgba(255,255,255,.15);border-top-color:#ffd21f;animation:g 0.9s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+.podioM{width:100%;max-width:440px;margin-top:14px}
+.podioM .f{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;margin-bottom:8px;border:2px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,transparent),rgba(10,25,70,.6));font-weight:800;font-size:24px}
+.podioM .f b{margin-left:auto;font-family:'Archivo Black'}
+#iosAyuda{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:30px;text-align:center;font-size:24px;font-weight:700;line-height:1.3}
+</style>
+</head>
+<body>
+
+<!-- UNIRSE -->
+<section class="pant on" id="sUnir">
+  <div class="logo" style="margin-top:20px"><small>EL</small>ROSCO</div>
+  <div class="nota">El juego de las letras en la tele. Tu móvil es el pulsador.</div>
+  <div class="campo" id="campoCod"><label>CÓDIGO DE LA SALA (sale en la TV)</label><input id="inCod" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"></div>
+  <div class="campo"><label>TU NOMBRE</label><input id="inNom" maxlength="14" autocomplete="nickname" placeholder="Escribe tu nombre"></div>
+  <button class="btn" id="btnEntrar">ENTRAR ▶</button>
+  <div class="err" id="errUnir"></div>
+  <div class="mini"><button id="btnInst">📲 Instalar</button><button id="btnComp">💬 Compartir</button><button onclick="location.href='tv.html'">📺 Soy la TV</button></div>
+</section>
+
+<!-- SALA DE ESPERA -->
+<section class="pant" id="sLobby">
+  <div class="logo" style="font-size:54px"><small>EL</small>ROSCO</div>
+  <div class="yo" id="yoL"><i></i><span></span></div>
+  <div class="nota" id="modoL"></div>
+  <div id="eqL" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
+  <h2>JUGADORES</h2>
+  <div class="lista" id="listaL"></div>
+  <div class="cap" id="capL" style="display:none"></div>
+  <div class="nota" id="esperaL" style="margin-top:20px">Esperando a que el capitán empiece… 👀</div>
+</section>
+
+<!-- PULSADOR -->
+<section class="pant" id="sPuls">
+  <div class="cabeza"><span id="pVuelta">VUELTA 1</span><span>PUNTOS <b id="pPts">0</b></span></div>
+  <div class="letraBox"><div class="bolaL" id="pLetra">A</div><small id="pTipo">EMPIEZA POR</small></div>
+  <div class="pistaM" id="pPista"></div>
+  <div class="zona" id="pZona">
+    <button id="buzz">¡PULSA!</button>
+    <div class="estadoTxt" id="pEstado"></div>
+  </div>
+  <div class="resp" id="pResp" style="display:none">
+    <div class="grandeTxt">¡TE TOCA! ESCRIBE:</div>
+    <div class="barraT"><div id="pBarra"></div></div>
+    <input id="pIn" autocomplete="off" autocorrect="off" spellcheck="false" style="margin-top:14px">
+    <button class="btn verde" id="pEnviar">RESPONDER ✓</button>
+  </div>
+</section>
+
+<!-- DUELO -->
+<section class="pant" id="sDuelo">
+  <div class="marcD" id="dMarc"></div>
+  <div class="letraBox" style="margin-top:14px"><div class="bolaL" id="dLetra">A</div><small id="dTipo">EMPIEZA POR</small></div>
+  <div class="pistaM" id="dPista"></div>
+  <div class="resp" id="dResp">
+    <input id="dIn" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Tu respuesta">
+    <div class="fila2"><button class="btn verde" id="dEnviar">RESPONDER ✓</button><button class="btn pasa" id="dPasa">PASAPALABRA ⏭</button></div>
+  </div>
+  <div class="zona" id="dEspera" style="display:none"><div class="grandeTxt" id="dEspTxt"></div></div>
+</section>
+
+<!-- FIN -->
+<section class="pant" id="sFin">
+  <div class="logo" style="font-size:50px"><small>EL</small>ROSCO</div>
+  <div class="grandeTxt" id="fTit" style="color:#ffd21f;margin-top:16px"></div>
+  <div class="podioM" id="fLista"></div>
+  <div class="cap" id="capF" style="display:none"><h3>👑 ERES EL CAPITÁN</h3>
+    <button class="btn" onclick="cap('empezar')">↻ OTRA PARTIDA</button>
+    <button class="btn sec" onclick="cap('sala')">⌂ VOLVER A LA SALA</button></div>
+</section>
+
+<div class="res" id="res"></div>
+<div id="conex"><div class="rueda"></div><div id="conexTxt">CONECTANDO CON LA TV…</div></div>
+<div id="iosAyuda" onclick="this.style.display='none'">En iPhone: pulsa el botón Compartir de Safari (⬆️) y luego «Añadir a pantalla de inicio».<br><br>(toca para cerrar)</div>
+
+<script src="comun.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+let sala = (qs.get('s') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+let nombre = ''; try { nombre = localStorage.getItem('rosco_nombre') || ''; } catch (e) { }
+let miEquipo = null, conexion = null, E = null, plazo = 0, ultimoRes = null, ultimoTurnoAct = null;
+if (sala) $('campoCod').style.display = 'none';
+$('inCod').value = sala; $('inNom').value = nombre;
+
+function vibrar(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } }
+function pant(id) { document.querySelectorAll('.pant').forEach(p => p.classList.toggle('on', p.id === id)); }
+function esc_(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function verRes(t, color) { const r = $('res'); r.textContent = t; r.style.color = color; r.style.textShadow = `0 0 60px ${color}`; r.classList.remove('ver'); void r.offsetWidth; r.classList.add('ver'); }
+
+/* ---------- ENTRAR ---------- */
+$('btnEntrar').onclick = entrar;
+$('inNom').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+async function entrar() {
+  Sonido.desbloquear();
+  sala = ($('inCod').value || sala).toUpperCase().replace(/[^A-Z]/g, '');
+  nombre = $('inNom').value.trim();
+  if (sala.length !== 4) { $('errUnir').textContent = 'Pon el código de 4 letras de la TV'; return; }
+  if (!nombre) { $('errUnir').textContent = 'Escribe tu nombre'; $('inNom').focus(); return; }
+  try { localStorage.setItem('rosco_nombre', nombre); } catch (e) { }
+  $('errUnir').textContent = '';
+  let id; try { id = localStorage.getItem('rosco_id_' + sala); if (!id) { id = uid(); localStorage.setItem('rosco_id_' + sala, id); } } catch (e) { id = uid(); }
+  if (qs.get('s') !== sala) history.replaceState(null, '', '?s=' + sala);
+  conexion = new SalaMovil(sala, id, {
+    hola: () => ({ nombre, equipo: miEquipo }),
+    onMsg,
+    estado(e) {
+      const c = $('conex');
+      if (e === 'ok') c.classList.remove('on');
+      else if (e === 'nosala') { c.classList.remove('on'); pant('sUnir'); $('campoCod').style.display = ''; $('errUnir').textContent = 'Esa sala no existe o ya cerró. Mira el código en la TV.'; conexion = null; }
+      else { c.classList.add('on'); $('conexTxt').textContent = e === 'conectando' ? 'CONECTANDO CON LA TV…' : 'RECONECTANDO…'; }
+    }
+  });
+  conexion.conectar();
+}
+function enviar(d) { conexion && conexion.enviar(d); }
+setInterval(() => enviar({ t: 'ping' }), 3000);
+function cap(acc, v) { enviar({ t: 'cap', acc, v }); vibrar(20); }
+
+/* ---------- MENSAJES DE LA TV ---------- */
+function onMsg(d) {
+  if (d.t === 'quien') { enviar({ t: 'hola', nombre, equipo: miEquipo }); return; }
+  if (d.t !== 'estado') return;
+  const antes = E; E = d;
+  document.documentElement.style.setProperty('--pc', d.modo === 'duelo' && d.yo.equipo != null ? ['#1f7bff', '#ff8a1e'][d.yo.equipo] : d.yo.color);
+  if (d.fase === 'lobby' || d.fase === 'intro' && !d.p && !d.d) pintarLobby(d);
+  else if (d.fase === 'intro' || d.fase === 'juego') { if (d.p) pintarPuls(d, antes); else if (d.d) pintarDuelo(d, antes); }
+  else if (d.fase === 'fin') pintarFin(d);
+}
+
+/* ---------- SALA DE ESPERA ---------- */
+function pintarLobby(d) {
+  pant('sLobby');
+  $('yoL').querySelector('span').textContent = d.yo.nombre;
+  $('modoL').textContent = d.modo === 'duelo' ? `⚔️ DUELO por equipos · ${d.tiempo} s por equipo` : '⚡ PULSADOR · todos contra todos';
+  const eq = $('eqL');
+  if (d.modo === 'duelo') {
+    miEquipo = d.yo.equipo;
+    eq.innerHTML = `<h2>TU EQUIPO</h2><div class="equipos"><button class="btn azul ${d.yo.equipo === 0 ? 'sel' : ''}" onclick="elegirEq(0)">AZUL</button><button class="btn nar ${d.yo.equipo === 1 ? 'sel' : ''}" onclick="elegirEq(1)">NARANJA</button></div>`;
+  } else eq.innerHTML = '';
+  $('listaL').innerHTML = d.jugadores.map(j => `<div class="chip ${j.on ? '' : 'off'}" style="--c:${d.modo === 'duelo' && j.equipo != null ? ['#1f7bff', '#ff8a1e'][j.equipo] : j.color}"><i></i>${esc_(j.nombre)}${j.cap ? ' 👑' : ''}</div>`).join('');
+  const c = $('capL');
+  if (d.cap) {
+    c.style.display = '';
+    c.innerHTML = `<h3>👑 ERES EL CAPITÁN</h3>
+      <div class="seg"><span class="${d.modo === 'pulsador' ? 'sel' : ''}" onclick="cap('modo','pulsador')">⚡ PULSADOR</span><span class="${d.modo === 'duelo' ? 'sel' : ''}" onclick="cap('modo','duelo')">⚔️ DUELO</span></div>
+      ${d.modo === 'duelo' ? `<div class="seg">${[100, 150, 200].map(s => `<span class="${d.tiempo === s ? 'sel' : ''}" onclick="cap('tiempo',${s})">${s} s</span>`).join('')}</div>` : ''}
+      <button class="btn" onclick="cap('empezar')">▶ EMPEZAR PARTIDA</button>`;
+    $('esperaL').style.display = 'none';
+  } else { c.style.display = 'none'; $('esperaL').style.display = ''; }
+}
+function elegirEq(k) { miEquipo = k; enviar({ t: 'equipo', v: k }); vibrar(20); }
+
+/* ---------- PULSADOR ---------- */
+let escribeT = 0;
+function pintarPuls(d, antes) {
+  pant('sPuls');
+  const p = d.p; plazo = Date.now() + p.resta;
+  $('pVuelta').textContent = 'VUELTA ' + p.vuelta; $('pPts').textContent = d.yo.pts;
+  $('pLetra').textContent = p.letra; $('pTipo').textContent = p.tipo; $('pPista').textContent = p.pista || '';
+  const b = $('buzz'), est = $('pEstado');
+  const respondiendo = p.sub === 'responde' && p.yoResp;
+  $('pResp').style.display = respondiendo ? '' : 'none';
+  $('pZona').style.display = respondiendo ? 'none' : '';
+  if (respondiendo && !(antes && antes.p && antes.p.yoResp && antes.p.sub === 'responde')) {
+    $('pIn').value = ''; setTimeout(() => $('pIn').focus(), 50); vibrar([60, 40, 60]); $('pEnviar').disabled = false;
+  }
+  b.classList.remove('pulsado');
+  if (d.fase === 'intro' || p.sub === 'intro') { b.className = 'apagado'; est.textContent = '¡PREPÁRATE!'; }
+  else if (p.sub === 'espera' && !p.bloq) { b.className = ''; b.textContent = '¡PULSA!'; est.textContent = 'Si la sabes… ¡pulsa el primero!'; }
+  else if (p.sub === 'espera' && p.bloq) { b.className = 'apagado'; b.textContent = '✗'; est.textContent = 'Has fallado esta. Espera a la siguiente.'; }
+  else if (p.sub === 'responde') { b.className = 'apagado'; b.textContent = '⏳'; est.innerHTML = `Responde <span style="color:${p.quienColor}">${esc_(p.quien)}</span>…`; }
+  else { b.className = 'apagado'; b.textContent = '…'; est.textContent = ''; }
+  const u = p.ultimo, clave = u ? JSON.stringify(u) + p.letra : null;
+  if (u && clave !== ultimoRes) {
+    ultimoRes = clave;
+    if (u.quien === d.yo.nombre) { if (u.ok) { verRes('✓', '#22e07a'); vibrar([40, 30, 120]); } else { verRes('✗', '#ff3355'); vibrar(300); } }
+  }
+}
+$('buzz').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (!E || !E.p || E.p.sub !== 'espera' || E.p.bloq) return;
+  enviar({ t: 'buzz' }); $('buzz').classList.add('pulsado'); vibrar(50); Sonido.buzz();
+});
+$('pIn').addEventListener('input', () => { const n = Date.now(); if (n - escribeT > 150) { escribeT = n; enviar({ t: 'escribe', v: $('pIn').value }); } });
+$('pIn').addEventListener('keydown', e => { if (e.key === 'Enter') responderP(); });
+$('pEnviar').onclick = responderP;
+function responderP() { const v = $('pIn').value.trim(); if (!v) return; enviar({ t: 'resp', v }); $('pEnviar').disabled = true; $('pIn').blur(); }
+
+/* ---------- DUELO ---------- */
+function pintarDuelo(d, antes) {
+  pant('sDuelo');
+  const x = d.d, mio = d.yo.equipo;
+  $('dMarc').innerHTML = (x.solo ? [x.eq[mio != null ? mio : x.act]] : x.eq).map((e, k) => `<div class="${(x.solo || k === x.act) ? 'on' : ''}" style="--c:${e.c}"><span style="color:${e.c}">${e.n}</span> · ✓${e.ok} ✗${e.ko}<div class="t">⏱ ${e.t}</div></div>`).join('');
+  $('dLetra').textContent = x.letra; $('dTipo').textContent = x.tipo; $('dPista').textContent = x.miAct ? (x.pista || '') : '';
+  const juego = x.miAct && x.sub === 'juega' && d.fase === 'juego';
+  $('dResp').style.display = x.miAct ? '' : 'none';
+  $('dEspera').style.display = x.miAct ? 'none' : '';
+  $('dEnviar').disabled = $('dPasa').disabled = !juego;
+  if (!x.miAct) $('dEspTxt').innerHTML = `Turno del equipo <span style="color:${x.eq[x.act].c}">${x.eq[x.act].n}</span><br><br>🤫 ¡Shhh!`;
+  const turnoClave = x.act + '|' + x.letra + '|' + x.sub;
+  if (juego && turnoClave !== ultimoTurnoAct) {
+    ultimoTurnoAct = turnoClave; $('dIn').value = ''; setTimeout(() => $('dIn').focus(), 50);
+    if (!(antes && antes.d && antes.d.miAct)) vibrar([60, 40, 60]);
+  }
+  const u = x.ultimo, clave = u ? JSON.stringify(u) + x.letra : null;
+  if (u && clave !== ultimoRes && x.miAct) {
+    ultimoRes = clave;
+    if (u.ok) { verRes('✓', '#22e07a'); vibrar([40, 30, 120]); } else if (u.pasa) verRes('⏭', '#7fd0ff'); else { verRes('✗', '#ff3355'); vibrar(300); }
+  }
+}
+$('dIn').addEventListener('keydown', e => { if (e.key === 'Enter') responderD(); });
+$('dEnviar').onclick = responderD;
+$('dPasa').onclick = () => { enviar({ t: 'pasa' }); $('dEnviar').disabled = $('dPasa').disabled = true; vibrar(30); };
+function responderD() { const v = $('dIn').value.trim(); if (!v) return; enviar({ t: 'resp', v }); $('dEnviar').disabled = $('dPasa').disabled = true; }
+
+/* ---------- FIN ---------- */
+function pintarFin(d) {
+  pant('sFin');
+  const f = d.fin || {};
+  if (f.tipo === 'pulsador') {
+    const pos = f.ranking.findIndex(j => j.nombre === d.yo.nombre);
+    $('fTit').textContent = pos === 0 ? '🏆 ¡HAS GANADO!' : `Quedaste ${pos + 1}º`;
+    $('fLista').innerHTML = f.ranking.map((j, i) => `<div class="f" style="--c:${j.color}">${i + 1}º ${esc_(j.nombre)}<b>${j.pts}</b></div>`).join('');
+  } else if (f.tipo === 'duelo') {
+    $('fTit').textContent = f.solo ? `${f.eq[f.ganador].ok} aciertos` : f.ganador < 0 ? '¡EMPATE!' : (f.ganador === d.yo.equipo ? '🏆 ¡GANA TU EQUIPO!' : `Gana el equipo ${f.eq[f.ganador].n}`);
+    $('fLista').innerHTML = f.eq.map(e => `<div class="f" style="--c:${e.c}">${e.n}<b>${e.ok} ✓ · ${e.ko} ✗</b></div>`).join('');
+  }
+  $('capF').style.display = d.cap ? '' : 'none';
+}
+
+/* ---------- RELOJ LOCAL ---------- */
+setInterval(() => {
+  if (E && E.p && E.p.sub === 'responde' && E.p.yoResp) $('pBarra').style.transform = `scaleX(${Math.max(0, (plazo - Date.now()) / 12000)})`;
+}, 100);
+
+/* ---------- INSTALAR Y COMPARTIR ---------- */
+let instalar = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; });
+$('btnInst').onclick = () => {
+  if (instalar) { instalar.prompt(); instalar = null; }
+  else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) $('iosAyuda').style.display = 'flex';
+  else alert('Abre el menú del navegador y elige «Instalar aplicación» o «Añadir a pantalla de inicio».');
+};
+$('btnComp').onclick = async () => {
+  const url = 'https://puntofibra.github.io/rosco/' + (sala ? 'm.html?s=' + sala : '');
+  const text = '🔤 ¡Juega a EL ROSCO conmigo! El juego de las letras en la tele, tu móvil es el pulsador 👉 ' + url;
+  if (navigator.share) { try { await navigator.share({ title: 'EL ROSCO', text: text.replace(' 👉 ' + url, ''), url }); return; } catch (e) { return; } }
+  location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+if (sala && nombre) entrar();
+</script>
+</body>
+</html>
