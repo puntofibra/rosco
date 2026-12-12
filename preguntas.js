@@ -1378,3 +1378,4 @@ const BANCO = {
     ["Pintor sevillano de «Las meninas»", "Velázquez"],
   ],
 };
+const LETRAS = ['A','B','C','D','E','F','G','H','I','J','L','M','N','Ñ','O','P','Q','R','S','T','U','V','X','Y','Z'];
