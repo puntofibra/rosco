@@ -118,6 +118,7 @@ body:not(.nomic) #pIn,body:not(.nomic) #dIn,body:not(.nomic) #pEnviar,body:not(.
 @keyframes flashM{0%{opacity:.55}100%{opacity:0}}
 body.sacudeM .pant.on{animation:sacudeM .45s}
 @keyframes sacudeM{10%,90%{transform:translateX(-4px)}20%,80%{transform:translateX(7px)}30%,50%,70%{transform:translateX(-10px)}40%,60%{transform:translateX(10px)}}
+.cambiaNom{margin:10px auto 0;display:block;background:rgba(255,255,255,.08);border:2px solid rgba(120,175,255,.45);color:#cfe0ff;border-radius:30px;padding:9px 18px;font-family:inherit;font-size:18px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -137,6 +138,7 @@ body.sacudeM .pant.on{animation:sacudeM .45s}
 <section class="pant" id="sLobby">
   <div class="logo" style="font-size:54px"><small>EL</small>ROSCO</div>
   <div class="yo" id="yoL"><i></i><span></span></div>
+  <button class="cambiaNom" id="btnNom">✏️ Cambiar mi nombre</button>
   <div class="nota" id="modoL"></div>
   <div id="eqL" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
   <h2>JUGADORES</h2>
@@ -267,7 +269,7 @@ async function entrar() {
   nombre = $('inNom').value.trim();
   if (sala.length !== 4) { $('errUnir').textContent = 'Pon el código de 4 letras de la TV'; return; }
   if (!nombre) { $('errUnir').textContent = 'Escribe tu nombre'; $('inNom').focus(); return; }
-  try { localStorage.setItem('rosco_nombre', nombre); } catch (e) { }
+  try { localStorage.setItem('rosco_nombre', nombre); sessionStorage.setItem('rosco_dentro', sala); } catch (e) { }
   $('errUnir').textContent = '';
   pedirMicro();
   let id; try { id = localStorage.getItem('rosco_id_' + sala); if (!id) { id = uid(); localStorage.setItem('rosco_id_' + sala, id); } } catch (e) { id = uid(); }
@@ -285,6 +287,13 @@ async function entrar() {
   conexion.conectar();
 }
 function enviar(d) { conexion && conexion.enviar(d); }
+$('btnNom').onclick = () => {
+  const n = (prompt('¿Cómo te llamas?', nombre) || '').trim().slice(0, 14);
+  if (!n || n === nombre) return;
+  nombre = n; $('inNom').value = n;
+  try { localStorage.setItem('rosco_nombre', nombre); } catch (e) { }
+  enviar({ t: 'hola', nombre, equipo: miEquipo }); vibrar(20);
+};
 setInterval(() => enviar({ t: 'ping' }), 3000);
 function cap(acc, v) { enviar({ t: 'cap', acc, v }); vibrar(20); }
 
@@ -479,7 +488,8 @@ $('btnComp').onclick = async () => {
   location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
 };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
-if (sala && nombre) entrar();
+// Solo entra solo si recargas la página estando ya dentro de esta sala; si vienes del QR, te deja ver y cambiar el nombre
+try { if (sala && nombre && sessionStorage.getItem('rosco_dentro') === sala) entrar(); else if (nombre) $('inNom').select && setTimeout(() => $('inNom').focus(), 300); } catch (e) { }
 </script>
 </body>
 </html>
