@@ -313,6 +313,8 @@ function escalar() {
   const c = document.getElementById('fx'); c.width = innerWidth; c.height = innerHeight;
 }
 addEventListener('resize', escalar); escalar();
+// Que nada desplace el plató (al enfocar botones con el mando, por ejemplo)
+document.addEventListener('scroll', e => { const t = e.target; if (t && t.nodeType === 1) { t.scrollLeft = 0; t.scrollTop = 0; } else if (scrollX || scrollY) scrollTo(0, 0); }, true);
 const $ = id => document.getElementById(id);
 
 /* ================= EFECTOS (confeti y chispas) ================= */
