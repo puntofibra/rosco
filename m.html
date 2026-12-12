@@ -112,6 +112,12 @@ input:focus{border-color:#ffd21f;box-shadow:0 0 24px rgba(255,210,31,.4)}
 body:not(.nomic) #pIn,body:not(.nomic) #dIn,body:not(.nomic) #pEnviar,body:not(.nomic) #dEnviar{display:none!important}
 .escucha{font-size:26px}
 #iosAyuda{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:30px;text-align:center;font-size:24px;font-weight:700;line-height:1.3}
+#fxM{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:29}
+.flashM{position:fixed;inset:0;pointer-events:none;z-index:28;opacity:0}
+.flashM.ver{animation:flashM .6s ease-out}
+@keyframes flashM{0%{opacity:.55}100%{opacity:0}}
+body.sacudeM .pant.on{animation:sacudeM .45s}
+@keyframes sacudeM{10%,90%{transform:translateX(-4px)}20%,80%{transform:translateX(7px)}30%,50%,70%{transform:translateX(-10px)}40%,60%{transform:translateX(10px)}}
 </style>
 </head>
 <body>
@@ -183,6 +189,8 @@ body:not(.nomic) #pIn,body:not(.nomic) #dIn,body:not(.nomic) #pEnviar,body:not(.
 </section>
 
 <div class="res" id="res"></div>
+<div class="flashM" id="flashM"></div>
+<canvas id="fxM"></canvas>
 <div id="conex"><div class="rueda"></div><div id="conexTxt">CONECTANDO CON LA TV…</div></div>
 <div id="iosAyuda" onclick="this.style.display='none'">En iPhone: pulsa el botón Compartir de Safari (⬆️) y luego «Añadir a pantalla de inicio».<br><br>(toca para cerrar)</div>
 
@@ -199,7 +207,56 @@ $('inCod').value = sala; $('inNom').value = nombre;
 function vibrar(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } }
 function pant(id) { document.querySelectorAll('.pant').forEach(p => p.classList.toggle('on', p.id === id)); }
 function esc_(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-function verRes(t, color) { const r = $('res'); r.textContent = t; r.style.color = color; r.style.textShadow = `0 0 60px ${color}`; r.classList.remove('ver'); void r.offsetWidth; r.classList.add('ver'); }
+var verRes = function (t, color) { const r = $('res'); r.textContent = t; r.style.color = color; r.style.textShadow = `0 0 60px ${color}`; r.classList.remove('ver'); void r.offsetWidth; r.classList.add('ver'); }
+/* ---------- Efectos en el móvil (así la tele puede ir en modo ligero y la fiesta se ve aquí) ---------- */
+const FXM = (() => {
+  const cv = $('fxM'), cx = cv.getContext('2d'); let ps = [], on = false;
+  const COL = ['#ffd21f', '#22e07a', '#1f7bff', '#ff3355', '#ff8a1e', '#b36bff', '#ffffff', '#00e5ff'];
+  function tam() { const r = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * r; cv.height = innerHeight * r; }
+  addEventListener('resize', tam); tam();
+  function bucle() {
+    cx.clearRect(0, 0, cv.width, cv.height); ps = ps.filter(p => p.v > 0);
+    for (const p of ps) {
+      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= p.fr; p.vy *= p.fr; p.r += p.vr; p.v -= p.d;
+      cx.save(); cx.globalAlpha = Math.max(0, Math.min(1, p.v)); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c;
+      if (p.circ) { cx.beginPath(); cx.arc(0, 0, p.t, 0, 7); cx.fill(); } else cx.fillRect(-p.t, -p.t * .45, p.t * 2, p.t * .9);
+      cx.restore();
+    }
+    if (ps.length) requestAnimationFrame(bucle); else { on = false; cx.clearRect(0, 0, cv.width, cv.height); }
+  }
+  const go = () => { if (!on) { on = true; requestAnimationFrame(bucle); } };
+  return {
+    confeti(n, col) {
+      const W = cv.width, H = cv.height, k = W / 420;
+      for (let i = 0; i < (n || 120); i++) {
+        const izq = i % 2 === 0;
+        ps.push({ x: izq ? -10 : W + 10, y: H * (.5 + Math.random() * .45), vx: (izq ? 1 : -1) * (5 + Math.random() * 9) * k, vy: -(10 + Math.random() * 13) * k,
+          g: .3 * k, fr: .985, r: Math.random() * 6, vr: (Math.random() - .5) * .35, t: (4 + Math.random() * 4) * k, v: 1.5 + Math.random(), d: .007,
+          c: (col || COL)[Math.floor(Math.random() * (col || COL).length)] });
+      }
+      go();
+    },
+    estallido(color, n) {
+      const W = cv.width, H = cv.height, k = W / 420;
+      for (let i = 0; i < (n || 60); i++) {
+        const a = Math.random() * Math.PI * 2, v = (3 + Math.random() * 9) * k;
+        ps.push({ x: W / 2, y: H / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .12 * k, fr: .95, r: 0, vr: 0, t: (2 + Math.random() * 4) * k, v: 1, d: .02, c: color, circ: true });
+      }
+      go();
+    },
+    flash(color) { const f = $('flashM'); f.style.background = color; f.classList.remove('ver'); void f.offsetWidth; f.classList.add('ver'); },
+    sacude() { document.body.classList.remove('sacudeM'); void document.body.offsetWidth; document.body.classList.add('sacudeM'); },
+  };
+})();
+const _verRes = verRes;
+verRes = function (t, color) {
+  _verRes(t, color);
+  try {
+    if (t === '✓') { FXM.confeti(110); FXM.estallido('#22e07a', 50); FXM.flash('#22e07a'); Sonido.ok(); }
+    else if (t === '✗') { FXM.flash('#ff3355'); FXM.sacude(); FXM.estallido('#ff3355', 30); Sonido.mal(); }
+    else { FXM.estallido(color || '#7fd0ff', 40); Sonido.pasa(); }
+  } catch (e) { }
+};
 
 /* ---------- ENTRAR ---------- */
 $('btnEntrar').onclick = entrar;
@@ -334,14 +391,19 @@ $('dPasa').onclick = () => { pararVoz(); enviar({ t: 'pasa' }); $('dEnviar').dis
 function responderD() { const v = $('dIn').value.trim(); if (!v) return; pararVoz(); enviar({ t: 'resp', v }); $('dEnviar').disabled = $('dPasa').disabled = true; }
 
 /* ---------- FIN ---------- */
+let finCelebrado = null;
 function pintarFin(d) {
   pant('sFin');
   const f = d.fin || {};
+  const claveFin = JSON.stringify(f);
+  const celebrar = claveFin !== finCelebrado; finCelebrado = claveFin;
   if (f.tipo === 'pulsador') {
     const pos = f.ranking.findIndex(j => j.nombre === d.yo.nombre);
     $('fTit').textContent = pos === 0 ? '🏆 ¡HAS GANADO!' : `Quedaste ${pos + 1}º`;
+    if (celebrar) try { if (pos === 0) { FXM.confeti(220); setTimeout(() => FXM.confeti(160), 900); Sonido.ok(); } else FXM.confeti(50); } catch (e) { }
     $('fLista').innerHTML = f.ranking.map((j, i) => `<div class="f" style="--c:${j.color}">${i + 1}º ${esc_(j.nombre)}<b>${j.pts}</b></div>`).join('');
   } else if (f.tipo === 'duelo') {
+    if (celebrar) try { if (f.solo || f.ganador === d.yo.equipo) { FXM.confeti(220); setTimeout(() => FXM.confeti(160), 900); Sonido.ok(); } else FXM.confeti(50); } catch (e) { }
     $('fTit').textContent = f.solo ? `${f.eq[f.ganador].ok} aciertos` : f.ganador < 0 ? '¡EMPATE!' : (f.ganador === d.yo.equipo ? '🏆 ¡GANA TU EQUIPO!' : `Gana el equipo ${f.eq[f.ganador].n}`);
     $('fLista').innerHTML = f.eq.map(e => `<div class="f" style="--c:${e.c}">${e.n}<b>${e.ok} ✓ · ${e.ko} ✗</b></div>`).join('');
   }
