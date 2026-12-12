@@ -1,5 +1,5 @@
 // EL ROSCO — código común (TV y móvil)
-const API = window.ROSCO_API || 'https://script.google.com/macros/s/PEGAR_ID/exec';
+const API = window.ROSCO_API || 'https://script.google.com/macros/s/AKfycby_AYKMB2a_EW7t9hyvB4DMafx-u_ULXhYtWv-nwJ06wiqOZiTxgbftIB4k0a2rTV2mZA/exec';
 const RTC_CFG = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 
